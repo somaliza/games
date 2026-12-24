@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0e14">
+  <title>Игры</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0e14'/%3E%3Cpath d='M8 22V10h6.2c3.4 0 5.4 1.8 5.4 4.6 0 2.9-2.1 4.7-5.5 4.7H11.4V22H8zm3.4-5.3h2.5c1.5 0 2.3-.7 2.3-2s-.8-2-2.3-2h-2.5v4z' fill='%23e4b45b'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0c0e14;
+      --gold: #e4b45b;
+      --ink: #e8e8ee;
+      --mute: #9aa0b8;
+      --card: #13161f;
+      --line: #232838;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+
+    main {
+      width: min(520px, 100%);
+    }
+
+    h1 {
+      margin: 0 0 24px;
+      font-size: 1.75rem;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      color: var(--gold);
+    }
+
+    a.card {
+      display: block;
+      padding: 22px 22px 20px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    a.card:hover,
+    a.card:focus-visible {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    a.card h2 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      font-weight: 650;
+      color: #fff;
+    }
+
+    a.card p {
+      margin: 0;
+      color: var(--mute);
+      line-height: 1.45;
+    }
+
+    a.card .go {
+      display: inline-block;
+      margin-top: 16px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Игры</h1>
+    <a class="card" href="./sosnovy-sklon/">
+      <h2>Дело № 14: Ночь на Сосновом склоне</h2>
+      <p>Детективная игра для компании</p>
+      <span class="go">Открыть игру →</span>
+    </a>
+  </main>
+</body>
+</html>
