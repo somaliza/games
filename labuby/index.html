@@ -391,6 +391,75 @@
   .liza[data-mood="finale"] .m-smile{display:none}
   .liza[data-mood="finale"] .m-grin{display:block}
   .liza[data-mood="finale"] .stars{opacity:1}
+
+  /* ---------- ПОЧЁТНАЯ ГРАМОТА ---------- */
+  .cert-block{margin-top:18px}
+  .cert-block h2.sec{margin-top:0}
+  .cert-name-row{display:flex;flex-direction:column;gap:5px;margin:0 0 12px}
+  .cert-name-row label{font-size:13px;font-weight:800;color:var(--muted)}
+  .cert-name-row input{font:inherit;font-size:16px;font-weight:700;color:#fff;background:rgba(0,0,0,.22);
+    border:1.5px solid var(--card-brd);border-radius:14px;padding:10px 14px;outline:none;width:100%;transition:border-color .2s, box-shadow .2s}
+  .cert-name-row input:focus{border-color:var(--yellow);box-shadow:0 0 0 4px rgba(255,209,102,.16)}
+  .cert-name-row input::placeholder{color:rgba(255,255,255,.4);font-weight:600}
+  .cert{position:relative;border-radius:18px;padding:9px;
+    background:linear-gradient(150deg,#2a1b57 0%,#3a2268 50%,#241748 100%);
+    box-shadow:0 0 0 2px #f3cf7a, 0 0 0 5px #2a1b57, 0 0 0 7px #c99a45, 0 16px 36px rgba(0,0,0,.38), 0 0 40px rgba(255,209,102,.12);
+    margin:4px 7px 0;overflow:hidden;animation:certIn .7s cubic-bezier(.2,.9,.3,1.1) both}
+  @keyframes certIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+  .cert::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(260px 180px at 50% 0%, rgba(255,209,102,.16), transparent 70%),
+      radial-gradient(220px 180px at 100% 100%, rgba(255,111,174,.18), transparent 70%)}
+  .cert-inner{position:relative;border:1.5px solid rgba(243,207,122,.75);border-radius:11px;padding:18px 14px 16px;text-align:center}
+  .cert-corner{position:absolute;color:#f6d68a;font-size:15px;line-height:1;text-shadow:0 0 10px rgba(255,209,102,.8);animation:sparkle 2.4s ease-in-out infinite}
+  .cert-corner.c1{top:5px;left:7px} .cert-corner.c2{top:5px;right:7px;animation-delay:.6s}
+  .cert-corner.c3{bottom:5px;left:7px;animation-delay:1.2s} .cert-corner.c4{bottom:5px;right:7px;animation-delay:1.8s}
+  .cert-badge{display:inline-block;font-weight:900;font-size:13px;color:#3a1a2e;padding:4px 13px;border-radius:999px;
+    background:linear-gradient(135deg,#ffe29a,#ffd166 55%,#ff9fc6);box-shadow:0 3px 0 rgba(0,0,0,.25);transform:rotate(-2deg)}
+  .cert-title{margin:12px 0 0;font-weight:900;font-size:clamp(22px,7vw,30px);letter-spacing:1.5px;line-height:1.05;
+    background:linear-gradient(180deg,#fff3c4,#f6d27a 45%,#d9a441);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+  .cert-sub{margin-top:12px;font-size:13px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:#e7d9ff;opacity:.85}
+  .cert-name{margin:4px 0 2px;font-weight:900;font-size:clamp(24px,8vw,36px);line-height:1.15;color:#fff;
+    overflow-wrap:anywhere;text-shadow:0 0 18px rgba(255,111,174,.45)}
+  .cert-name::after{content:"";display:block;width:62%;height:2px;margin:8px auto 0;border-radius:2px;
+    background:linear-gradient(90deg,transparent,#f3cf7a,transparent)}
+  .cert-for{margin-top:10px;font-size:13.5px;font-weight:700;color:var(--muted)}
+  .cert-rank{margin-top:4px;font-weight:900;font-size:clamp(17px,5vw,21px);line-height:1.25;color:#ffb3d6;overflow-wrap:anywhere}
+  .cert-stats{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  .cert-pill{align-self:center;max-width:100%;font-weight:800;font-size:14.5px;padding:6px 14px;border-radius:14px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(243,207,122,.4);color:#fff;overflow-wrap:anywhere}
+  .cert-pill b{color:#ffd166}
+  .cert-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:18px;text-align:left}
+  .cert-stamp{flex:0 0 auto;width:104px;height:104px;border-radius:50%;transform:rotate(-14deg);
+    border:3px solid rgba(255,111,174,.85);box-shadow:inset 0 0 0 2px rgba(255,111,174,.35), 0 0 18px rgba(255,111,174,.18);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#ff8fc0;
+    font-weight:900;text-align:center;line-height:1.1;opacity:.95}
+  .cert-stamp .st1{font-size:11px;letter-spacing:1.5px}
+  .cert-stamp .st2{font-size:15px;letter-spacing:.5px}
+  .cert-stamp .st3{font-size:17px}
+  .cert-sign{flex:1 1 auto;min-width:0;text-align:center;padding-bottom:6px}
+  .cert-sign .sig{font-family:"Caveat","Bad Script",cursive;font-size:34px;line-height:1;color:#ffe9a8;transform:rotate(-4deg)}
+  .cert-sign .sig-line{border-top:1.5px solid rgba(243,207,122,.7);margin:4px 8px 0;padding-top:4px;font-size:13px;font-weight:800;color:#f3e6c0}
+  .cert-dl{width:100%;margin-top:16px}
+  .cert-hint{margin-top:8px;text-align:center;font-size:13px;font-weight:700;color:var(--muted);min-height:0}
+  .cert-hint:empty{display:none}
+  .cert-modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:14px;
+    background:rgba(10,6,30,.82);backdrop-filter:blur(6px)}
+  .cert-modal.open{display:flex;animation:screenIn .3s both}
+  .cert-modal-card{width:min(100%,420px);max-height:calc(100dvh - 28px);overflow:auto;border-radius:22px;padding:14px;
+    background:linear-gradient(160deg,#2f2063,#1d1442);border:1px solid rgba(243,207,122,.5);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .cert-modal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .cert-modal-top b{font-size:15px}
+  .cert-modal img{display:block;width:100%;height:auto;border-radius:12px;-webkit-touch-callout:default}
+  .cert-modal .btn{width:100%;margin-top:10px}
+  @media (max-width: 430px){
+    .start-card input{font-size:15px}
+    .start-card input::placeholder{font-size:15px}
+  }
+  @media (max-width: 380px){
+    .cert-stamp{width:92px;height:92px}
+    .cert-stamp .st2{font-size:13px}
+  }
 </style>
 </head>
 <body>
@@ -420,8 +489,8 @@
       </div>
       <div class="intro-right">
         <div class="start-card">
-          <label for="nameInput">Как тебя зовут? <span style="opacity:.7">(можно пропустить)</span></label>
-          <input id="nameInput" type="text" maxlength="24" placeholder="Твоё имя или ник" autocomplete="off" enterkeyhint="go">
+          <label for="nameInput">Как тебя зовут? <span style="opacity:.7">(для грамоты, можно пропустить)</span></label>
+          <input id="nameInput" type="text" maxlength="24" placeholder="Твоё имя для грамоты (необязательно)" autocomplete="off" enterkeyhint="go">
           <button class="btn btn-primary" id="startBtn">Начать проверку →</button>
         </div>
         <div class="meta-chips">
@@ -495,6 +564,36 @@
           <div class="top-connect" id="topConnect"></div>
           <div class="friends" id="friendsList" style="margin-top:10px"></div>
 
+
+          <div class="cert-block" id="certBlock">
+            <h2 class="sec">🏅 Твоя почётная грамота</h2>
+            <div class="cert-name-row">
+              <label for="certNameInput">Имя на грамоте</label>
+              <input id="certNameInput" type="text" maxlength="24" placeholder="Твоё имя для грамоты (необязательно)" autocomplete="off" enterkeyhint="done">
+            </div>
+            <article class="cert" id="certCard" aria-label="Почётная грамота">
+              <div class="cert-inner">
+                <span class="cert-corner c1" aria-hidden="true">✦</span><span class="cert-corner c2" aria-hidden="true">✧</span>
+                <span class="cert-corner c3" aria-hidden="true">✧</span><span class="cert-corner c4" aria-hidden="true">✦</span>
+                <div class="cert-badge">лабубы💅🏼</div>
+                <h3 class="cert-title">ПОЧЁТНАЯ<br>ГРАМОТА</h3>
+                <div class="cert-sub">Награждается</div>
+                <div class="cert-name" id="certName">Главный зритель</div>
+                <div class="cert-for">за прохождение «Проверки дружбы» с почётным званием</div>
+                <div class="cert-rank" id="certRank"></div>
+                <div class="cert-stats">
+                  <div class="cert-pill" id="certScore"></div>
+                  <div class="cert-pill" id="certBest"></div>
+                </div>
+                <div class="cert-foot">
+                  <div class="cert-stamp" aria-hidden="true"><span class="st1">ПРОВЕРЕНО</span><span class="st2">• ЛАБУБЫ •</span><span class="st3">💅🏼</span></div>
+                  <div class="cert-sign"><div class="sig">Лиза</div><div class="sig-line">Выдала: Лиза</div></div>
+                </div>
+              </div>
+            </article>
+            <button class="btn btn-primary cert-dl" id="downloadCertBtn">⬇️ Скачать грамоту (PNG)</button>
+            <div class="cert-hint" id="certHint"></div>
+          </div>
           <div class="fin-actions">
             <button class="btn btn-mint" id="copyBtn">📋 Скопировать результат для чата</button>
             <button class="btn btn-ghost" id="againBtn">🔄 Пройти ещё раз</button>
@@ -510,6 +609,15 @@
 <!-- ============================================================
      ШАБЛОН ЛИЗЫ (клонируется на каждый экран)
      ============================================================ -->
+
+<div class="cert-modal" id="certModal" role="dialog" aria-modal="true" aria-label="Грамота">
+  <div class="cert-modal-card">
+    <div class="cert-modal-top"><b>Зажми картинку и выбери «Сохранить в Фото» 📲</b><button class="icon-btn" id="certModalClose" aria-label="Закрыть">✕</button></div>
+    <img id="certPreviewImg" alt="Почётная грамота">
+    <button class="btn btn-ghost" id="certModalOk">Понятно</button>
+  </div>
+</div>
+
 <template id="lizaTpl">
 <svg class="liza" viewBox="0 0 300 390" data-mood="intro" role="img" aria-label="Лиза">
   <defs>
@@ -805,11 +913,11 @@ const QUESTIONS = [
   },
   {
     category: "streamfact",
-    text: "У кого было первое место в игровом рейтинге?",
+    text: "У кого было первое место в лиге C4?",
     answer: "Полина",
     aboutFriends: ["Полина"],
-    correct: "Первое место — и ты тоже на первом! Это Полина, чемпионка игрового рейтинга 🏆",
-    wrong: "Мимо пьедестала! Первое место в игровом рейтинге держала Полина, а ты пока на скамейке запасных 😄"
+    correct: "Первое место в лиге C4 — и у тебя тоже пятёрка! Это Полина, чемпионка лиги 🏆",
+    wrong: "Мимо пьедестала! Первое место в лиге C4 взяла Полина, а ты пока на скамейке запасных 😄"
   },
   {
     category: "fact",
@@ -869,16 +977,16 @@ const QUESTIONS = [
   {
     category: "streams",
     text: "Кто ведёт стримы в ТикТоке?",
-    answer: "Вова, Полина и Лиза Сергеевна",
-    aboutFriends: ["Вова", "Полина", "Лиза Сергеевна"],
+    answer: "Артём Анатольевич, Вова, Полина и Лиза Сергеевна",
+    aboutFriends: ["Артём Анатольевич", "Вова", "Полина", "Лиза Сергеевна"],
     customOptions: [
-      { label: "Вова, Полина и Лиза Сергеевна", icon: "🎥" },
+      { label: "Артём Анатольевич, Вова, Полина и Лиза Сергеевна", icon: "🎥" },
       { label: "Вова, Оля и Денис", icon: "📹" },
       { label: "Полина, Ира и Лиза Денисовна", icon: "📱" },
-      { label: "Артём Анатольевич, Вова и Лиза Сергеевна", icon: "🕹️" }
+      { label: "Артём Анатольевич, Оля, Денис и Ира", icon: "🕹️" }
     ],
-    correct: "Вся команда в сборе! Стримы в ТикТоке ведут Вова, Полина и Лиза Сергеевна — ты знаешь состав наизусть 🎬",
-    wrong: "Состав не тот! В ТикТоке стримят Вова, Полина и Лиза Сергеевна — подпишись, чтобы не путаться 📲"
+    correct: "Вся команда в сборе! Стримы в ТикТоке ведут Артём Анатольевич, Вова, Полина и Лиза Сергеевна — ты знаешь состав наизусть 🎬",
+    wrong: "Состав не тот! В ТикТоке стримят Артём Анатольевич, Вова, Полина и Лиза Сергеевна — подпишись, чтобы не путаться 📲"
   },
   {
     category: "fact",
@@ -886,6 +994,14 @@ const QUESTIONS = [
     answer: "Лиза Денисовна",
     correct: "В точку! Денег на монетки у Лизы Денисовны нет ровно до момента, пока не полетит подарок 💸",
     wrong: "Мимо! Это же классика Лизы Денисовны — «денег нет», а через минуту летит подарок 😂"
+  }
+  ,{
+    category: "fact",
+    text: "Кто воспитатель детского ада?",
+    answer: "Артём Анатольевич",
+    aboutFriends: ["Артём Анатольевич"],
+    correct: "Ага, попался воспитатель! Детским адом у нас заведует Артём Анатольевич — и ты это прекрасно знаешь 😈",
+    wrong: "Не тот воспитатель! Детский ад держит в ежовых рукавицах Артём Анатольевич, а ты пока в младшей группе 😅"
   }
   /* ↓ Новые вопросы добавляй сюда, например:
   ,{
@@ -1200,6 +1316,10 @@ function showFinale(){
   const missing = FRIENDS.filter(f => !stats.some(s => s.name === f));
   $("#soonNote").textContent = missing.length ? "Скоро в игре появятся вопросы и про: " + missing.join(", ") + " 😉" : "";
 
+  $("#certNameInput").value = state.name || "";
+  updateCertificate();
+  $("#certHint").textContent = "";
+
   // share text
   const lines = [];
   lines.push("🕵️‍♀️ Проверка дружбы" + (state.name ? " — " + state.name : ""));
@@ -1291,8 +1411,309 @@ function tickConfetti(){
 }
 function stopConfetti(){ parts = []; if(confettiRAF){ cancelAnimationFrame(confettiRAF); confettiRAF = null; } cx.clearRect(0,0,innerWidth,innerHeight); }
 
+
+/* ---------- Почётная грамота ---------- */
+const CERT_RANKS = [
+  { min: 90, title: "Легенда стримов и главный сыщик лабуб" },
+  { min: 70, title: "Почётный завсегдатай чата" },
+  { min: 45, title: "Заходит на огонёк, но мемы ловит" },
+  { min: 0,  title: "Спит на стримах, но всё равно любимка" }
+];
+const DEFAULT_CERT_NAME = "Главный зритель";
+let certData = null;
+
+function certRecipient(){ return (state.name || "").trim() || DEFAULT_CERT_NAME; }
+
+function bestFriendLine(){
+  const stats = friendStats();
+  const best = stats.length ? stats[0].pct : 0;
+  if(best === 0) return { label: "Лучше всех знает:", value: "пока никто не раскрыт" };
+  const leaders = stats.filter(s => s.pct === best).map(s => s.name);
+  return { label: "Лучше всех знает:", value: leaders.join(", ") + " (" + best + "%)" };
+}
+
+function updateCertificate(){
+  const total = QUESTIONS.length;
+  const pct = Math.round(state.score / total * 100);
+  const rank = CERT_RANKS.find(r => pct >= r.min) || CERT_RANKS[CERT_RANKS.length - 1];
+  const best = bestFriendLine();
+  certData = {
+    name: certRecipient(),
+    rank: rank.title,
+    score: state.score + " из " + total + " (" + pct + "%)",
+    bestLabel: best.label,
+    bestValue: best.value,
+    pct
+  };
+  $("#certName").textContent = certData.name;
+  $("#certRank").textContent = "«" + certData.rank + "»";
+  $("#certScore").innerHTML = "Результат: <b>" + esc(state.score + " из " + total) + "</b> (" + pct + "%)";
+  $("#certBest").innerHTML = esc(best.label) + " <b>" + esc(best.value) + "</b>";
+}
+
+$("#certNameInput").addEventListener("input", () => {
+  state.name = $("#certNameInput").value.trim();
+  $("#nameInput").value = $("#certNameInput").value;
+  updateCertificate();
+  $("#playerLine").textContent = state.name ? "Игрок: " + state.name : "Результат проверки";
+});
+
+/* --- рисование грамоты на canvas 1080×1350 --- */
+function rr(g, x, y, w, h, r){
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+function sparkle(g, x, y, s, color){
+  g.save(); g.translate(x, y); g.fillStyle = color;
+  g.shadowColor = "rgba(255,209,102,.9)"; g.shadowBlur = 18;
+  g.beginPath();
+  g.moveTo(0, -s); g.quadraticCurveTo(s * .18, -s * .18, s, 0); g.quadraticCurveTo(s * .18, s * .18, 0, s);
+  g.quadraticCurveTo(-s * .18, s * .18, -s, 0); g.quadraticCurveTo(-s * .18, -s * .18, 0, -s);
+  g.fill(); g.restore();
+}
+function wrapLines(g, text, maxW){
+  const words = String(text).split(/\s+/);
+  const lines = []; let cur = "";
+  words.forEach(w => {
+    const t = cur ? cur + " " + w : w;
+    if(g.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; }
+  });
+  if(cur) lines.push(cur);
+  return lines;
+}
+function fitFont(g, text, maxW, start, min, weight, family){
+  let size = start;
+  do { g.font = weight + " " + size + "px " + family; if(g.measureText(text).width <= maxW) break; size -= 2; } while(size > min);
+  return size;
+}
+const FONT = '"Nunito","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+
+function drawCertificate(){
+  const W = 1080, H = 1350;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  const d = certData || { name: DEFAULT_CERT_NAME, rank: "", score: "", bestLabel: "", bestValue: "" };
+
+  // фон
+  const bg = g.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#2a1b57"); bg.addColorStop(.5, "#3a2268"); bg.addColorStop(1, "#221545");
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  let glow = g.createRadialGradient(W / 2, 0, 20, W / 2, 0, 620);
+  glow.addColorStop(0, "rgba(255,209,102,.20)"); glow.addColorStop(1, "rgba(255,209,102,0)");
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  glow = g.createRadialGradient(W, H, 20, W, H, 640);
+  glow.addColorStop(0, "rgba(255,111,174,.22)"); glow.addColorStop(1, "rgba(255,111,174,0)");
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  glow = g.createRadialGradient(0, H * .55, 20, 0, H * .55, 520);
+  glow.addColorStop(0, "rgba(124,196,255,.12)"); glow.addColorStop(1, "rgba(124,196,255,0)");
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+
+  // двойная золотая рамка
+  const gold = g.createLinearGradient(0, 0, W, H);
+  gold.addColorStop(0, "#fff0b8"); gold.addColorStop(.35, "#f3cf7a"); gold.addColorStop(.7, "#c9973f"); gold.addColorStop(1, "#ffe6a0");
+  g.lineWidth = 10; g.strokeStyle = gold; rr(g, 34, 34, W - 68, H - 68, 40); g.stroke();
+  g.lineWidth = 3; g.strokeStyle = "rgba(243,207,122,.85)"; rr(g, 62, 62, W - 124, H - 124, 26); g.stroke();
+  g.lineWidth = 1.5; g.strokeStyle = "rgba(243,207,122,.35)"; rr(g, 76, 76, W - 152, H - 152, 20); g.stroke();
+
+  // уголки-звёздочки
+  sparkle(g, 104, 104, 26, "#ffe6a0"); sparkle(g, W - 104, 104, 26, "#ffe6a0");
+  sparkle(g, 104, H - 104, 26, "#ffe6a0"); sparkle(g, W - 104, H - 104, 26, "#ffe6a0");
+  sparkle(g, 150, 130, 10, "#ffd6ea"); sparkle(g, W - 150, 130, 10, "#ffd6ea");
+  sparkle(g, W / 2 - 330, 250, 12, "#fff3c4"); sparkle(g, W / 2 + 330, 250, 12, "#fff3c4");
+
+  g.textAlign = "center"; g.textBaseline = "middle";
+
+  // бейдж
+  g.font = "900 34px " + FONT;
+  const badge = "лабубы💅🏼";
+  const bw = g.measureText(badge).width + 64, bh = 66;
+  g.save(); g.translate(W / 2, 150); g.rotate(-2 * Math.PI / 180);
+  const bgr = g.createLinearGradient(-bw / 2, 0, bw / 2, 0);
+  bgr.addColorStop(0, "#ffe29a"); bgr.addColorStop(.55, "#ffd166"); bgr.addColorStop(1, "#ff9fc6");
+  g.fillStyle = "rgba(0,0,0,.25)"; rr(g, -bw / 2, -bh / 2 + 6, bw, bh, bh / 2); g.fill();
+  g.fillStyle = bgr; rr(g, -bw / 2, -bh / 2, bw, bh, bh / 2); g.fill();
+  g.fillStyle = "#3a1a2e"; g.fillText(badge, 0, 2);
+  g.restore();
+
+  // заголовок
+  const tg = g.createLinearGradient(0, 230, 0, 400);
+  tg.addColorStop(0, "#fff3c4"); tg.addColorStop(.5, "#f6d27a"); tg.addColorStop(1, "#d9a441");
+  g.font = "900 104px " + FONT;
+  g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 0; g.shadowOffsetY = 6;
+  g.fillStyle = tg;
+  try { g.letterSpacing = "6px"; } catch(e){}
+  g.fillText("ПОЧЁТНАЯ", W / 2, 272);
+  g.fillText("ГРАМОТА", W / 2, 380);
+  try { g.letterSpacing = "0px"; } catch(e){}
+  g.restore();
+
+  // Награждается
+  g.fillStyle = "rgba(231,217,255,.88)";
+  g.font = "800 32px " + FONT;
+  try { g.letterSpacing = "8px"; } catch(e){}
+  g.fillText("НАГРАЖДАЕТСЯ", W / 2, 470);
+  try { g.letterSpacing = "0px"; } catch(e){}
+
+  // имя
+  const name = d.name;
+  const nSize = fitFont(g, name, 820, 92, 40, "900", FONT);
+  g.font = "900 " + nSize + "px " + FONT;
+  g.save(); g.shadowColor = "rgba(255,111,174,.55)"; g.shadowBlur = 30;
+  g.fillStyle = "#ffffff"; g.fillText(name, W / 2, 542);
+  g.restore();
+  const lg = g.createLinearGradient(W / 2 - 300, 0, W / 2 + 300, 0);
+  lg.addColorStop(0, "rgba(243,207,122,0)"); lg.addColorStop(.5, "#f3cf7a"); lg.addColorStop(1, "rgba(243,207,122,0)");
+  g.fillStyle = lg; g.fillRect(W / 2 - 300, 600, 600, 4);
+
+  // звание
+  g.fillStyle = "#c9bfe8"; g.font = "700 32px " + FONT;
+  g.fillText("за прохождение «Проверки дружбы» с почётным званием", W / 2, 652);
+  g.fillStyle = "#ffb3d6";
+  let rSize = 54;
+  let rLines;
+  do {
+    g.font = "900 " + rSize + "px " + FONT;
+    rLines = wrapLines(g, "«" + d.rank + "»", 840);
+    if(rLines.length <= 2) break;
+    rSize -= 2;
+  } while(rSize > 30);
+  const rLH = rSize * 1.22;
+  rLines.forEach((ln, i) => g.fillText(ln, W / 2, 712 + i * rLH));
+  let y = 712 + (rLines.length - 1) * rLH + 58;
+
+  // плашки: результат и лучший друг
+  const FOOT_TOP = 1062; // выше этой линии начинается зона печати и подписи
+  function pill(lines, yy, fs, lh){
+    g.font = "800 " + fs + "px " + FONT;
+    const maxLine = Math.max(...lines.map(l => g.measureText(l.text).width));
+    const pw = Math.min(900, maxLine + 76), ph = lines.length * lh + 24;
+    g.fillStyle = "rgba(255,255,255,.08)"; rr(g, W / 2 - pw / 2, yy, pw, ph, 26); g.fill();
+    g.lineWidth = 2; g.strokeStyle = "rgba(243,207,122,.45)"; rr(g, W / 2 - pw / 2, yy, pw, ph, 26); g.stroke();
+    lines.forEach((l, i) => {
+      const cy = yy + 12 + lh / 2 + i * lh;
+      if(l.parts){
+        g.font = "800 " + fs + "px " + FONT; const w1 = g.measureText(l.parts[0]).width;
+        g.font = "900 " + fs + "px " + FONT; const w2 = g.measureText(l.parts[1]).width;
+        let x = W / 2 - (w1 + w2) / 2;
+        g.textAlign = "left";
+        g.font = "800 " + fs + "px " + FONT; g.fillStyle = "#ffffff"; g.fillText(l.parts[0], x, cy);
+        g.font = "900 " + fs + "px " + FONT; g.fillStyle = "#ffd166"; g.fillText(l.parts[1], x + w1, cy);
+        g.textAlign = "center";
+      } else {
+        g.font = (l.color ? "900 " : "800 ") + fs + "px " + FONT;
+        g.fillStyle = l.color || "#ffffff"; g.fillText(l.text, W / 2, cy);
+      }
+    });
+    return yy + ph;
+  }
+  y = pill([{ text: "Результат: " + d.score, parts: ["Результат: ", d.score] }], y, 36, 48) + 16;
+
+  // лучший друг — при ничьей список длинный, подбираем размер, чтобы не залезть на печать
+  let bestLines, bfs = 36, blh = 46;
+  for(const fs of [36, 33, 30, 28]){
+    bfs = fs; blh = Math.round(fs * 1.28);
+    g.font = "900 " + fs + "px " + FONT;
+    const bestFull = d.bestLabel + " " + d.bestValue;
+    if(g.measureText(bestFull).width <= 800){
+      bestLines = [{ text: bestFull, parts: [d.bestLabel + " ", d.bestValue] }];
+    } else {
+      g.font = "800 " + fs + "px " + FONT;
+      bestLines = [{ text: d.bestLabel }].concat(wrapLines(g, d.bestValue, 800).map(t => ({ text: t, color: "#ffd166" })));
+    }
+    if(y + bestLines.length * blh + 24 <= FOOT_TOP) break;
+  }
+  y = pill(bestLines, y, bfs, blh); window.__certY = y;
+
+  // низ: печать и подпись — по центру оставшейся зоны
+  const sx = 290;
+  const sy = Math.min(1184, Math.max(1176, (y + 20 + 92 + 1270) / 2));
+  g.save(); g.translate(sx, sy); g.rotate(-14 * Math.PI / 180);
+  g.strokeStyle = "rgba(255,111,174,.9)"; g.lineWidth = 8;
+  g.beginPath(); g.arc(0, 0, 92, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 3; g.strokeStyle = "rgba(255,111,174,.45)";
+  g.beginPath(); g.arc(0, 0, 80, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = "#ff8fc0";
+  g.font = "900 26px " + FONT;
+  try { g.letterSpacing = "4px"; } catch(e){}
+  g.fillText("ПРОВЕРЕНО", 0, -34);
+  try { g.letterSpacing = "1px"; } catch(e){}
+  g.font = "900 36px " + FONT;
+  g.fillText("• ЛАБУБЫ •", 0, 0);
+  try { g.letterSpacing = "0px"; } catch(e){}
+  g.font = "44px " + FONT;
+  g.fillText("💅🏼", 0, 38);
+  g.restore();
+
+  const sigX = 720;
+  g.save(); g.translate(sigX, sy - 34); g.rotate(-4 * Math.PI / 180);
+  g.fillStyle = "#ffe9a8"; g.font = '84px "Caveat","Bad Script",cursive';
+  g.fillText("Лиза", 0, 0);
+  g.restore();
+  g.strokeStyle = "rgba(243,207,122,.75)"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(sigX - 170, sy + 22); g.lineTo(sigX + 170, sy + 22); g.stroke();
+  g.fillStyle = "#f3e6c0"; g.font = "800 32px " + FONT;
+  g.fillText("Выдала: Лиза", sigX, sy + 54);
+
+  return c;
+}
+
+function isAppleTouch(){
+  const ua = navigator.userAgent || "";
+  return /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
+function openCertModal(url){
+  $("#certPreviewImg").src = url;
+  $("#certModal").classList.add("open");
+}
+function closeCertModal(){ $("#certModal").classList.remove("open"); }
+$("#certModalClose").addEventListener("click", closeCertModal);
+$("#certModalOk").addEventListener("click", closeCertModal);
+$("#certModal").addEventListener("click", e => { if(e.target === $("#certModal")) closeCertModal(); });
+
+let lastCertUrl = "";
+$("#downloadCertBtn").addEventListener("click", () => {
+  sfx.click();
+  updateCertificate();
+  let canvas;
+  try { canvas = drawCertificate(); } catch(e){ $("#certHint").textContent = "Не получилось собрать грамоту 😕"; return; }
+  const dataUrl = canvas.toDataURL("image/png");
+  lastCertUrl = dataUrl;
+  const hint = $("#certHint");
+  const finish = (blob) => {
+    let triggered = false;
+    try{
+      const url = blob ? URL.createObjectURL(blob) : dataUrl;
+      const a = document.createElement("a");
+      const canDownload = "download" in a;
+      if(canDownload && !isAppleTouch()){
+        a.href = url; a.download = "gramota-labuby.png"; a.rel = "noopener";
+        a.style.display = "none"; document.body.appendChild(a); a.click(); a.remove();
+        triggered = true;
+        if(blob) setTimeout(() => URL.revokeObjectURL(url), 8000);
+      }
+    }catch(e){ triggered = false; }
+    const touch = isAppleTouch() || matchMedia("(pointer: coarse)").matches;
+    if(!triggered || touch){
+      openCertModal(dataUrl);
+      hint.textContent = triggered
+        ? "Если файл не скачался — зажми картинку и сохрани её в Фото 📲"
+        : "Зажми картинку и выбери «Сохранить в Фото» 📲";
+    } else {
+      hint.textContent = "Грамота сохранена: gramota-labuby.png 🏅";
+      toast("Грамота скачана 🏅");
+    }
+  };
+  if(canvas.toBlob) canvas.toBlob(finish, "image/png"); else finish(null);
+});
+
 // debug/test hook
-window.__quiz = { QUESTIONS, FRIENDS, state, friendStats, getResultText: () => lastResultText };
+window.__quiz = { QUESTIONS, FRIENDS, state, friendStats, getResultText: () => lastResultText, drawCertificate, getCertData: () => certData };
 })();
 </script>
 </body>
