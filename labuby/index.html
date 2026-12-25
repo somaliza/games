@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1440">
+<title>Проверка дружбы</title>
+<style>
+  :root{
+    --bg1:#1b1440; --bg2:#2a1d5e; --bg3:#3b2570;
+    --card:rgba(255,255,255,.08); --card-brd:rgba(255,255,255,.14);
+    --ink:#f6f1ff; --muted:#c9bfe8;
+    --pink:#ff6fae; --yellow:#ffd166; --mint:#5ee0b5; --sky:#7cc4ff; --violet:#a78bfa;
+    --ok:#3ddc97; --bad:#ff6b81;
+    --safe-b:env(safe-area-inset-bottom, 0px);
+    --safe-t:env(safe-area-inset-top, 0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;min-height:100%}
+  body{
+    font-family:"Nunito","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 600px at 15% -10%, #4b2d8f 0%, transparent 60%),
+      radial-gradient(800px 600px at 110% 20%, #7a2f7a 0%, transparent 55%),
+      radial-gradient(700px 500px at 50% 120%, #233a86 0%, transparent 60%),
+      linear-gradient(160deg,var(--bg1),var(--bg2) 55%,#1a1238);
+    background-attachment:fixed;
+    min-height:100vh; min-height:100dvh;
+    overflow-x:hidden;
+  }
+  /* floating chat bubbles background */
+  .bg-bubbles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .bg-bubbles span{
+    position:absolute;bottom:-80px;border-radius:22px;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);
+    animation:floatUp linear infinite;
+  }
+  .bg-bubbles span::after{content:"";position:absolute;left:14px;top:50%;width:6px;height:6px;border-radius:50%;
+    background:rgba(255,255,255,.18);box-shadow:12px 0 0 rgba(255,255,255,.18),24px 0 0 rgba(255,255,255,.18);transform:translateY(-50%)}
+  @keyframes floatUp{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-120vh) rotate(6deg)}}
+
+  .app{position:relative;z-index:1;max-width:1040px;margin:0 auto;
+    padding:calc(14px + var(--safe-t)) 16px calc(28px + var(--safe-b));
+    min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+
+  /* top bar */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.2px;font-size:15px;color:#fff}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint);animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{50%{transform:scale(1.35);opacity:.7}}
+  .icon-btn{border:1px solid var(--card-brd);background:var(--card);color:#fff;border-radius:14px;
+    width:42px;height:42px;font-size:19px;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(8px);transition:transform .15s}
+  .icon-btn:active{transform:scale(.92)}
+
+  .screen{display:none;flex:1;flex-direction:column;animation:screenIn .45s cubic-bezier(.2,.8,.2,1) both}
+  .screen.active{display:flex}
+  @keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ---------- buttons ---------- */
+  .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;border-radius:18px;
+    padding:15px 22px;font-size:17px;color:#2a1540;transition:transform .15s, box-shadow .2s, filter .2s;
+    box-shadow:0 6px 0 rgba(0,0,0,.22), 0 14px 30px rgba(0,0,0,.25)}
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.22), 0 8px 18px rgba(0,0,0,.25)}
+  .btn-primary{background:linear-gradient(135deg,#ffd166,#ff9f6b 60%,#ff6fae);color:#3a1a2e}
+  .btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid var(--card-brd);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+  .btn-mint{background:linear-gradient(135deg,#7cf0c8,#5ee0b5 60%,#3fc7e0);color:#0f2f2a}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn-row .btn{flex:1 1 180px}
+
+  /* ---------- INTRO ---------- */
+  .intro-wrap{display:grid;grid-template-columns:1fr;gap:6px;align-items:center;flex:1}
+  .intro-title{text-align:center;margin:4px 0 0}
+  .intro-title .kicker{display:inline-block;font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
+    color:#2a1540;background:var(--yellow);padding:5px 12px;border-radius:999px;transform:rotate(-2deg);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+  .intro-title h1{margin:10px 0 0;font-size:clamp(34px,9vw,60px);line-height:1.02;font-weight:900;
+    background:linear-gradient(90deg,#fff,#ffd6ec 40%,#ffe7a3 70%,#bfe6ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 18px rgba(255,111,174,.25))}
+  .stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .liza-box{width:min(62vw,250px);position:relative}
+  .liza-box svg{width:100%;height:auto;display:block;overflow:visible}
+
+  .bubble{position:relative;background:#fff;color:#2b1d45;border-radius:22px;padding:14px 16px;
+    font-weight:700;font-size:16px;line-height:1.38;box-shadow:0 10px 30px rgba(0,0,0,.28);
+    max-width:520px;animation:bubblePop .5s cubic-bezier(.2,1.4,.4,1) both}
+  .bubble::after{content:"";position:absolute;width:18px;height:18px;background:#fff;transform:rotate(45deg);border-radius:3px}
+  .bubble .who{display:block;font-size:12px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:#d6488c;margin-bottom:3px}
+  @keyframes bubblePop{from{opacity:0;transform:scale(.6) translateY(10px)}to{opacity:1;transform:none}}
+  .bubble.tail-bottom::after{left:50%;bottom:-8px;margin-left:-9px}
+  .bubble.tail-left::after{left:-8px;top:50%;margin-top:-9px}
+
+  .intro-bubble{margin:6px 0 2px;width:100%}
+  .start-card{background:var(--card);border:1px solid var(--card-brd);border-radius:24px;padding:16px;backdrop-filter:blur(10px);
+    margin-top:12px;display:flex;flex-direction:column;gap:10px}
+  .start-card label{font-size:14px;font-weight:700;color:var(--muted)}
+  .start-card input{font:inherit;font-size:17px;font-weight:700;color:#fff;background:rgba(0,0,0,.22);
+    border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:13px 14px;outline:none;width:100%}
+  .start-card input:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,111,174,.18)}
+  .start-card input::placeholder{color:rgba(255,255,255,.4);font-weight:600}
+  .meta-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .chip{font-size:13px;font-weight:800;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid var(--card-brd);color:#efe9ff}
+
+  /* ---------- QUESTION ---------- */
+  .progress-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .progress{flex:1;height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+  .progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--mint),var(--yellow),var(--pink));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .qcount{font-weight:900;font-size:14px;color:#fff;white-space:nowrap}
+  .score-pill{font-weight:900;font-size:14px;padding:5px 10px;border-radius:999px;background:rgba(94,224,181,.16);border:1px solid rgba(94,224,181,.35);color:#b9f7e0;white-space:nowrap}
+
+  .q-layout{display:grid;grid-template-columns:1fr;gap:14px;flex:1;align-content:start}
+  .q-side{display:flex;align-items:flex-end;gap:10px;justify-content:center}
+  .q-side .liza-box{width:118px;flex:0 0 auto}
+  .q-side .bubble{flex:1;font-size:14.5px;padding:11px 13px;border-radius:18px}
+  .q-side .bubble.tail-left::after{top:auto;bottom:26px;margin-top:0}
+
+  .q-card{position:relative;border-radius:26px;padding:20px 18px 22px;text-align:center;
+    background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+    border:1px solid var(--card-brd);box-shadow:0 18px 40px rgba(0,0,0,.28);backdrop-filter:blur(10px);
+    animation:cardIn .45s cubic-bezier(.2,.9,.3,1.1) both}
+  @keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+  .cat{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;
+    padding:6px 12px;border-radius:999px;color:#24143a}
+  .cat.c0{background:var(--yellow)} .cat.c1{background:#9fe3ff} .cat.c2{background:#ffb3d6} .cat.c3{background:#bdf5dc}
+  .q-text{margin:14px 0 6px;font-size:clamp(19px,5.2vw,26px);font-weight:800;line-height:1.3}
+  .q-quote{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:18px 18px 18px 6px;
+    background:linear-gradient(135deg,#6d4bd8,#8a4fd0);font-size:clamp(20px,5.8vw,30px);font-weight:900;line-height:1.25;
+    box-shadow:0 8px 22px rgba(109,75,216,.4);animation:quoteWiggle 3.2s ease-in-out infinite}
+  @keyframes quoteWiggle{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+  .q-emoji{display:inline-block;font-size:clamp(64px,18vw,96px);line-height:1.1;margin-top:6px;
+    filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:emojiBounce 1.8s ease-in-out infinite}
+  @keyframes emojiBounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .opt{position:relative;appearance:none;border:1.5px solid var(--card-brd);cursor:pointer;font:inherit;
+    background:rgba(255,255,255,.09);color:#fff;border-radius:20px;min-height:78px;padding:12px 10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    font-weight:800;font-size:17px;line-height:1.15;text-align:center;
+    box-shadow:0 5px 0 rgba(0,0,0,.22);transition:transform .15s, background .2s, border-color .2s, opacity .25s;
+    animation:optIn .4s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i) * 60ms + 80ms)}
+  @keyframes optIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+  .opt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+  .opt .ava{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;color:#24143a;
+    background:var(--c,#ffd166);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+  .opt .ava.ico{font-size:19px}
+  .options.combo{grid-template-columns:1fr}
+  .options.combo .opt{flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;min-height:62px;padding:10px 16px;font-size:16.5px}
+  .options.combo .opt .lbl{flex:1}
+  .opt.correct{background:rgba(61,220,151,.28);border-color:var(--ok);box-shadow:0 5px 0 rgba(20,120,80,.5)}
+  .opt.wrong{background:rgba(255,107,129,.26);border-color:var(--bad);box-shadow:0 5px 0 rgba(140,30,50,.5);animation:shakeX .45s}
+  .opt.dim{opacity:.45}
+  .opt .mark{position:absolute;top:-9px;right:-6px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;color:#fff;
+    animation:bubblePop .4s .1s both}
+  .opt.correct .mark{background:var(--ok);color:#0d3326}
+  .opt.wrong .mark{background:var(--bad)}
+  @keyframes shakeX{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+  /* reaction panel */
+  .reaction{display:none;margin-top:14px;border-radius:26px;padding:14px 14px 16px;
+    background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:1px solid var(--card-brd);
+    backdrop-filter:blur(10px)}
+  .reaction.show{display:block;animation:screenIn .35s both}
+  .reaction-top{display:flex;align-items:flex-end;gap:8px}
+  .reaction .liza-box{width:150px;flex:0 0 auto}
+  .reaction .bubble{flex:1;margin-bottom:34px}
+  .answer-line{margin:10px 2px 12px;font-weight:800;font-size:15.5px;padding:10px 13px;border-radius:14px;line-height:1.4}
+  .answer-line.ok{background:rgba(61,220,151,.16);border:1px solid rgba(61,220,151,.4);color:#c9fbe6}
+  .answer-line.bad{background:rgba(255,107,129,.14);border:1px solid rgba(255,107,129,.4);color:#ffd3da}
+  .answer-line b{color:#fff}
+  .reaction .btn{width:100%}
+  .answered .q-side{display:none}
+
+  /* ---------- FINALE ---------- */
+  .fin-layout{display:grid;grid-template-columns:1fr;gap:14px}
+  .fin-hero{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .fin-hero .liza-box{width:min(56vw,230px)}
+  .fin-hero .bubble{margin-top:4px;width:100%;text-align:left}
+  .result-card{border-radius:26px;padding:18px;background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
+    border:1px solid var(--card-brd);backdrop-filter:blur(10px);box-shadow:0 18px 40px rgba(0,0,0,.28)}
+  .result-top{display:flex;align-items:center;gap:16px}
+  .ring{position:relative;width:112px;height:112px;flex:0 0 auto}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .val{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:26px}
+  .res-score{font-size:15px;color:var(--muted);font-weight:700}
+  .res-title{font-size:clamp(20px,5.5vw,26px);font-weight:900;line-height:1.15;margin-top:2px}
+  .player-line{font-size:14px;color:var(--muted);font-weight:700;margin-bottom:2px}
+  h2.sec{font-size:19px;margin:18px 0 10px;font-weight:900;display:flex;align-items:center;gap:8px}
+  .top-connect{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:20px;
+    background:linear-gradient(135deg,rgba(255,209,102,.22),rgba(255,111,174,.18));border:1px solid rgba(255,209,102,.45);
+    animation:cardIn .5s .3s both}
+  .top-connect .crown{font-size:34px;animation:crownBob 1.6s ease-in-out infinite}
+  @keyframes crownBob{50%{transform:translateY(-4px) rotate(-8deg)}}
+  .top-connect .tc-name{font-weight:900;font-size:19px}
+  .top-connect .tc-sub{font-size:13.5px;color:#f3e6c8;font-weight:700}
+  .friends{display:flex;flex-direction:column;gap:10px}
+  .fr{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:18px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);animation:cardIn .45s both;animation-delay:calc(var(--i)*90ms + 350ms)}
+  .fr.leader{border-color:rgba(255,209,102,.6);background:rgba(255,209,102,.1)}
+  .fr .ava{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#24143a;background:var(--c,#ffd166)}
+  .fr .nm{font-weight:800;font-size:16px;display:flex;gap:6px;align-items:center}
+  .fr .sub{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:1px}
+  .bar{height:9px;border-radius:999px;background:rgba(0,0,0,.25);margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--sky),var(--violet),var(--pink));transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+  .fr.leader .bar i{background:linear-gradient(90deg,#ffe08a,#ffd166,#ff9f6b)}
+  .fr .pct{font-weight:900;font-size:18px;min-width:52px;text-align:right}
+  .fin-actions{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+  .copy-note{min-height:20px;text-align:center;font-size:14px;font-weight:800;color:var(--mint)}
+  .soon{margin-top:12px;font-size:13px;color:var(--muted);text-align:center;font-weight:700}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
+  .toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,20px);opacity:0;
+    background:#fff;color:#2b1d45;font-weight:800;padding:11px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);
+    transition:.3s;z-index:6;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- desktop ---------- */
+  @media (min-width: 860px){
+    .app{padding-left:28px;padding-right:28px}
+    .intro-wrap{grid-template-columns:1.05fr .95fr;gap:30px}
+    .intro-left{order:2}
+    .intro-right{order:1}
+    .intro-title{text-align:left}
+    .intro-title h1{font-size:64px}
+    .liza-box.big{width:330px}
+    .intro-bubble{max-width:420px}
+    .meta-chips{justify-content:flex-start}
+    .q-layout{grid-template-columns:300px 1fr;gap:26px;align-items:start}
+    .q-side{flex-direction:column;align-items:center;position:sticky;top:20px}
+    .q-side .liza-box{width:230px;order:2}
+    .q-side .bubble{order:1;width:100%}
+    .q-side .bubble.tail-left::after{left:50%;top:auto;bottom:-8px;margin-left:-9px}
+    .options{gap:14px}
+    .opt{min-height:92px;font-size:19px}
+    .reaction .liza-box{width:210px}
+    .reaction .bubble{font-size:18px}
+    .fin-layout{grid-template-columns:.85fr 1.15fr;gap:28px;align-items:start}
+    .fin-hero{position:sticky;top:16px}
+    .fin-hero .liza-box{width:300px}
+  }
+  @media (max-height: 720px) and (max-width: 859px){
+    .liza-box.big{width:min(50vw,200px)}
+  }
+
+  @media (max-width: 859px){
+    .liza-box.big{width:min(52vw,200px)}
+    .intro-title h1{font-size:clamp(32px,8.4vw,44px)}
+    .intro-bubble{padding:11px 14px;font-size:15px}
+    .start-card{margin-top:10px;padding:13px}
+    .meta-chips{margin-top:8px}
+  }
+  @media (max-width: 859px) and (max-height: 760px){
+    .liza-box.big{width:min(44vw,170px)}
+  }
+  @media (min-width: 860px) and (max-height: 860px){
+    .fin-hero .liza-box{width:250px}
+    .result-card{padding:14px 16px}
+    h2.sec{margin:12px 0 8px}
+    .friends{gap:8px}
+    .fr{padding:8px 12px}
+    .fin-actions{margin-top:12px}
+    .btn{padding:13px 20px}
+  }
+  @media (min-width: 860px){
+    #screenFinale .friends{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    #screenFinale .fr{grid-template-columns:36px 1fr auto;padding:7px 10px;gap:8px}
+    #screenFinale .fr .ava{width:36px;height:36px;font-size:14px}
+    #screenFinale .fr .nm{font-size:15px}
+    #screenFinale .top-connect{padding:10px 14px}
+    #screenFinale .result-card{padding:14px 16px}
+    #screenFinale h2.sec{margin:10px 0 8px}
+    #screenFinale .fin-actions{margin-top:10px;gap:8px}
+    #screenFinale .ring{width:92px;height:92px}
+    #screenFinale .soon:empty{display:none}
+  }
+  .options.combo .opt .lbl{font-size:16px}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  }
+
+  /* =========================================================
+     ЛИЗА — SVG-персонаж и её анимации
+     ========================================================= */
+  .liza{overflow:visible}
+  .liza .all{transform-box:view-box;transform-origin:150px 372px}
+  .liza .breath{transform-box:fill-box;transform-origin:50% 100%;animation:breath 3.4s ease-in-out infinite}
+  @keyframes breath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.025) translateY(-1px)}}
+  .liza .sway{transform-box:view-box;transform-origin:150px 300px;animation:sway 4.2s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+  .liza .head{transform-box:view-box;transform-origin:150px 150px}
+  .liza .hair-back{transform-box:view-box;transform-origin:150px 70px;animation:hairSway 3.8s ease-in-out infinite}
+  @keyframes hairSway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.2deg)}}
+  .liza .blink{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.6s infinite}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%,96.5%{transform:scaleY(.06)}}
+  .liza .eyes-open{display:block}
+  .liza .eyes-happy,.liza .eyes-sly,.liza .eyes-wide{display:none}
+  .liza .m-smile{display:block}
+  .liza .m-grin,.liza .m-smirk,.liza .m-laugh,.liza .m-o{display:none}
+  .liza .arm{transform-box:view-box}
+  .liza .arm-l{transform-origin:112px 176px}
+  .liza .arm-r{transform-origin:188px 176px}
+  .liza .leg-r{transform-box:view-box;transform-origin:160px 262px}
+  .liza .fx{opacity:0;pointer-events:none}
+  .liza .spark{transform-box:fill-box;transform-origin:50% 50%;animation:sparkle 2.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+  @keyframes sparkle{0%,100%{opacity:.15;transform:scale(.35) rotate(0)}50%{opacity:1;transform:scale(1.05) rotate(45deg)}}
+  .liza .shadow{transform-box:fill-box;transform-origin:50% 50%}
+
+  /* entrance */
+  .liza.enter .all{animation:popIn .6s cubic-bezier(.2,1.3,.4,1) both}
+  @keyframes popIn{from{opacity:0;transform:translateY(60px) scale(.7)}to{opacity:1;transform:none}}
+  .liza.enter-side .all{animation:slideIn .55s cubic-bezier(.2,1.2,.4,1) both}
+  @keyframes slideIn{from{opacity:0;transform:translateX(-70px) rotate(-6deg)}to{opacity:1;transform:none}}
+
+  /* INTRO: машет рукой, хитрый прищур */
+  .liza[data-mood="intro"] .arm-r{animation:wave 1.1s ease-in-out infinite}
+  @keyframes wave{0%,100%{transform:rotate(-116deg)}50%{transform:rotate(-136deg)}}
+  .liza[data-mood="intro"] .eyes-open{display:none}
+  .liza[data-mood="intro"] .eyes-sly{display:block}
+  .liza[data-mood="intro"] .m-smile{display:none}
+  .liza[data-mood="intro"] .m-smirk{display:block}
+  .liza[data-mood="intro"] .head{animation:headTilt 3s ease-in-out infinite}
+  @keyframes headTilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(2deg)}}
+  .liza[data-mood="intro"] .brow-r{transform:translateY(-3px)}
+
+  /* THINKING: покачивается, постукивает ногой, думает */
+  .liza[data-mood="thinking"] .sway{animation:swayBig 2.6s ease-in-out infinite}
+  @keyframes swayBig{0%,100%{transform:rotate(-2.6deg)}50%{transform:rotate(2.6deg)}}
+  .liza[data-mood="thinking"] .leg-r{animation:tap 0.55s ease-in-out infinite}
+  @keyframes tap{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg) translateY(-2px)}}
+  .liza[data-mood="thinking"] .arm-l{transform:rotate(-20deg)}
+  .liza[data-mood="thinking"] .fore-l{animation:chinTap 1.3s ease-in-out infinite}
+  @keyframes chinTap{0%,100%{transform:rotate(-125deg)}50%{transform:rotate(-118deg)}}
+  .liza[data-mood="thinking"] .m-smile{display:none}
+  .liza[data-mood="thinking"] .m-o{display:block}
+  .liza[data-mood="thinking"] .head{animation:thinkTilt 2.6s ease-in-out infinite}
+  @keyframes thinkTilt{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-2deg)}}
+  .liza[data-mood="thinking"] .think-dots{opacity:1}
+  .liza .think-dots circle{animation:dotBlink 1.2s infinite}
+  .liza .think-dots circle:nth-child(2){animation-delay:.2s}
+  .liza .think-dots circle:nth-child(3){animation-delay:.4s}
+  @keyframes dotBlink{0%,100%{opacity:.25}50%{opacity:1}}
+  .liza[data-mood="thinking"] .pupils{animation:lookUp 3s ease-in-out infinite}
+  @keyframes lookUp{0%,100%{transform:translate(3px,-3px)}50%{transform:translate(-3px,-3px)}}
+
+  /* CORRECT: подпрыгивает, хлопает, звёздочки */
+  .liza[data-mood="correct"] .all{animation:jump .7s cubic-bezier(.3,.7,.4,1.2) 2}
+  @keyframes jump{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-34px) scale(.98,1.03)}55%{transform:translateY(-38px)}80%{transform:translateY(0) scale(1.05,.94)}}
+  .liza[data-mood="correct"] .arm-l{animation:clapL .32s ease-in-out infinite alternate}
+  .liza[data-mood="correct"] .arm-r{animation:clapR .32s ease-in-out infinite alternate}
+  .liza[data-mood="correct"] .fore-l{transform:rotate(-105deg)}
+  .liza[data-mood="correct"] .fore-r{transform:rotate(105deg)}
+  @keyframes clapL{from{transform:rotate(-34deg)}to{transform:rotate(-44deg)}}
+  @keyframes clapR{from{transform:rotate(34deg)}to{transform:rotate(44deg)}}
+  .liza[data-mood="correct"] .eyes-open{display:none}
+  .liza[data-mood="correct"] .eyes-happy{display:block}
+  .liza[data-mood="correct"] .m-smile{display:none}
+  .liza[data-mood="correct"] .m-grin{display:block}
+  .liza[data-mood="correct"] .stars{opacity:1}
+  .liza .stars g{transform-box:fill-box;transform-origin:50% 50%;animation:starPop 1.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+  @keyframes starPop{0%,100%{transform:scale(.4) rotate(0);opacity:.3}50%{transform:scale(1.15) rotate(30deg);opacity:1}}
+  .liza[data-mood="correct"] .shadow{animation:shadowJump .7s ease-in-out 2}
+  @keyframes shadowJump{30%,55%{transform:scale(.75);opacity:.5}80%{transform:scale(1.08)}}
+
+  /* WRONG: руки в боки / смеётся, тряска */
+  .liza[data-mood="wrong"] .all{animation:giggle .5s ease-in-out 3}
+  @keyframes giggle{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-5px) rotate(-2.5deg)}75%{transform:translateX(5px) rotate(2.5deg)}}
+  .liza[data-mood="wrong"] .arm-l{transform:rotate(38deg)}
+  .liza[data-mood="wrong"] .arm-r{transform:rotate(-38deg)}
+  .liza[data-mood="wrong"] .fore-l{transform:rotate(-95deg)}
+  .liza[data-mood="wrong"] .fore-r{transform:rotate(95deg)}
+  .liza[data-mood="wrong"] .m-smile{display:none}
+  .liza[data-mood="wrong"] .m-laugh{display:block}
+  .liza[data-mood="wrong"] .eyes-open{display:none}
+  .liza[data-mood="wrong"] .eyes-sly{display:block}
+  .liza[data-mood="wrong"] .head{animation:shakeHead .5s ease-in-out 3}
+  @keyframes shakeHead{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+  .liza[data-mood="wrong"] .brow-l{transform:translateY(-4px) rotate(-10deg)}
+  .liza[data-mood="wrong"] .laugh-marks{opacity:1;animation:laughPop .5s ease-in-out infinite alternate}
+  @keyframes laughPop{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+  .liza .fore-l,.liza .fore-r{transform-box:view-box}
+  .liza .fore-l{transform-origin:96px 222px}
+  .liza .fore-r{transform-origin:204px 222px}
+
+  /* FINALE: руки вверх, торжество */
+  .liza[data-mood="finale"] .all{animation:popIn .6s cubic-bezier(.2,1.3,.4,1) both, finaleBob 1.6s .6s ease-in-out infinite}
+  @keyframes finaleBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .liza[data-mood="finale"] .arm-l{animation:cheerL 1.6s ease-in-out infinite}
+  .liza[data-mood="finale"] .arm-r{animation:cheerR 1.6s ease-in-out infinite}
+  @keyframes cheerL{0%,100%{transform:rotate(126deg)}50%{transform:rotate(140deg)}}
+  @keyframes cheerR{0%,100%{transform:rotate(-126deg)}50%{transform:rotate(-140deg)}}
+  .liza[data-mood="finale"] .eyes-open{display:none}
+  .liza[data-mood="finale"] .eyes-happy{display:block}
+  .liza[data-mood="finale"] .m-smile{display:none}
+  .liza[data-mood="finale"] .m-grin{display:block}
+  .liza[data-mood="finale"] .stars{opacity:1}
+</style>
+</head>
+<body>
+<div class="bg-bubbles" aria-hidden="true" id="bgBubbles"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> лабубы💅🏼</div>
+    <button class="icon-btn" id="soundBtn" aria-label="Звук" title="Звук">🔊</button>
+  </div>
+
+  <!-- ================= INTRO ================= -->
+  <section class="screen active" id="screenIntro" data-screen="intro">
+    <div class="intro-wrap">
+      <div class="intro-left stage">
+        <div class="intro-title">
+          <span class="kicker">игра для своих</span>
+          <h1>Проверка<br>дружбы</h1>
+        </div>
+        <div class="liza-box big" id="lizaIntro"></div>
+        <div class="bubble tail-bottom intro-bubble" id="introBubble">
+          <span class="who">Лиза</span>
+          Так, стоп. Сейчас проверим, кто тут реально смотрит стримы, а кто просто заходит поугарать 👀
+        </div>
+      </div>
+      <div class="intro-right">
+        <div class="start-card">
+          <label for="nameInput">Как тебя зовут? <span style="opacity:.7">(можно пропустить)</span></label>
+          <input id="nameInput" type="text" maxlength="24" placeholder="Твоё имя или ник" autocomplete="off" enterkeyhint="go">
+          <button class="btn btn-primary" id="startBtn">Начать проверку →</button>
+        </div>
+        <div class="meta-chips">
+          <span class="chip">💬 <span id="qTotalChip">8</span> вопросов</span>
+          <span class="chip">👯 8 друзей</span>
+          <span class="chip">📊 итог с процентами</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= QUESTION ================= -->
+  <section class="screen" id="screenQuiz" data-screen="quiz">
+    <div class="progress-row">
+      <span class="qcount" id="qCount">1 / 8</span>
+      <div class="progress"><i id="progressBar"></i></div>
+      <span class="score-pill" id="scorePill">✓ 0</span>
+    </div>
+    <div class="q-layout" id="qLayout">
+      <div class="q-side" id="qSide">
+        <div class="bubble tail-left" id="thinkBubble"><span class="who">Лиза</span><span id="thinkText">Ну-ну, посмотрим…</span></div>
+        <div class="liza-box" id="lizaThink"></div>
+      </div>
+      <div class="q-main">
+        <div class="q-card" id="qCard">
+          <span class="cat" id="qCat">Коронная фраза</span>
+          <div class="q-text" id="qText"></div>
+          <div id="qHighlight"></div>
+        </div>
+        <div class="options" id="options"></div>
+
+        <div class="reaction" id="reaction">
+          <div class="reaction-top">
+            <div class="liza-box" id="lizaReact"></div>
+            <div class="bubble tail-left" id="reactBubble"><span class="who">Лиза</span><span id="reactText"></span></div>
+          </div>
+          <div class="answer-line" id="answerLine"></div>
+          <button class="btn btn-primary" id="nextBtn">Дальше →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINALE ================= -->
+  <section class="screen" id="screenFinale" data-screen="finale">
+    <div class="fin-layout">
+      <div class="fin-hero">
+        <div class="liza-box" id="lizaFinale"></div>
+        <div class="bubble tail-bottom" id="finBubble"><span class="who">Лиза</span><span id="finText"></span></div>
+      </div>
+      <div>
+        <div class="result-card">
+          <div class="result-top">
+            <div class="ring">
+              <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/>
+                <circle id="ringVal" cx="60" cy="60" r="50" fill="none" stroke="url(#ringGrad)" stroke-width="12" stroke-linecap="round"
+                  stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition:stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)"/>
+                <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ee0b5"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#ff6fae"/></linearGradient></defs>
+              </svg>
+              <div class="val" id="ringText">0%</div>
+            </div>
+            <div>
+              <div class="player-line" id="playerLine"></div>
+              <div class="res-score" id="resScore">0 из 8</div>
+              <div class="res-title" id="resTitle"></div>
+            </div>
+          </div>
+
+          <h2 class="sec">💞 Кого ты знаешь лучше всех</h2>
+          <div class="top-connect" id="topConnect"></div>
+          <div class="friends" id="friendsList" style="margin-top:10px"></div>
+
+          <div class="fin-actions">
+            <button class="btn btn-mint" id="copyBtn">📋 Скопировать результат для чата</button>
+            <button class="btn btn-ghost" id="againBtn">🔄 Пройти ещё раз</button>
+            <div class="copy-note" id="copyNote"></div>
+          </div>
+          <div class="soon" id="soonNote"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================================================
+     ШАБЛОН ЛИЗЫ (клонируется на каждый экран)
+     ============================================================ -->
+<template id="lizaTpl">
+<svg class="liza" viewBox="0 0 300 390" data-mood="intro" role="img" aria-label="Лиза">
+  <defs>
+    <linearGradient id="LG_jeans" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb6ee"/><stop offset="1" stop-color="#5a93d6"/></linearGradient>
+    <linearGradient id="LG_hoodie" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2b33"/><stop offset="1" stop-color="#141418"/></linearGradient>
+    <linearGradient id="LG_hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d2ad7e"/><stop offset="1" stop-color="#b08a5c"/></linearGradient>
+    <radialGradient id="LG_skin" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#ffe3cf"/><stop offset="1" stop-color="#f6cdb2"/></radialGradient>
+  </defs>
+  <ellipse class="shadow" cx="150" cy="372" rx="70" ry="9" fill="rgba(0,0,0,.28)"/>
+  <g class="all">
+    <g class="sway">
+      <!-- legs / jeans -->
+      <g class="legs">
+        <path d="M112 250 L188 250 L192 300 L160 302 L150 276 L140 302 L108 300 Z" fill="url(#LG_jeans)"/>
+        <!-- left leg -->
+        <g class="leg-l">
+          <path d="M108 296 L141 296 L138 352 L110 352 Z" fill="url(#LG_jeans)"/>
+          <path d="M112 300 L114 348" stroke="#9cc8f5" stroke-width="2" opacity=".6"/>
+        </g>
+        <!-- right leg -->
+        <g class="leg-r">
+          <path d="M159 296 L192 296 L190 352 L162 352 Z" fill="url(#LG_jeans)"/>
+          <path d="M186 300 L185 348" stroke="#9cc8f5" stroke-width="2" opacity=".6"/>
+        </g>
+        <!-- seams / pockets -->
+        <path d="M116 256 Q124 268 134 266" stroke="#4a7fbe" stroke-width="2" fill="none"/>
+        <path d="M184 256 Q176 268 166 266" stroke="#4a7fbe" stroke-width="2" fill="none"/>
+        <path d="M150 252 L150 274" stroke="#4a7fbe" stroke-width="2"/>
+        <!-- shoes -->
+        <path d="M106 350 L139 350 L141 364 Q141 369 134 369 L104 369 Q99 368 100 362 Z" fill="#f7f7fb"/>
+        <path d="M100 364 L141 364 L141 369 L104 369 Q99 368 100 364Z" fill="#ff8fbf"/>
+        <path d="M161 350 L194 350 L200 362 Q201 368 196 369 L166 369 Q159 369 159 364 Z" fill="#f7f7fb"/>
+        <path d="M159 364 L200 364 Q201 368 196 369 L166 369 Q159 369 159 364Z" fill="#ff8fbf"/>
+        <!-- glitter on jeans -->
+        <g class="glitter" fill="#ffffff">
+          <path class="spark" style="--d:0s"   d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6Z" transform="translate(124 312)"/>
+          <path class="spark" style="--d:.5s"  d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3Z" transform="translate(133 334)"/>
+          <path class="spark" style="--d:1.1s" d="M0 -4 L1 -1 L4 0 L1 1 L0 4 L-1 1 L-4 0 L-1 -1Z" transform="translate(118 340)"/>
+          <path class="spark" style="--d:.3s"  d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6Z" transform="translate(176 318)"/>
+          <path class="spark" style="--d:1.5s" d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3Z" transform="translate(168 340)"/>
+          <path class="spark" style="--d:.8s"  d="M0 -4 L1 -1 L4 0 L1 1 L0 4 L-1 1 L-4 0 L-1 -1Z" transform="translate(183 336)"/>
+          <path class="spark" style="--d:1.8s" d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3Z" transform="translate(140 262)"/>
+          <path class="spark" style="--d:.2s"  d="M0 -4 L1 -1 L4 0 L1 1 L0 4 L-1 1 L-4 0 L-1 -1Z" transform="translate(164 270)"/>
+          <circle class="spark" style="--d:1.3s" cx="127" cy="326" r="1.6" fill="#fff6c9"/>
+          <circle class="spark" style="--d:.7s" cx="179" cy="306" r="1.6" fill="#dff3ff"/>
+          <circle class="spark" style="--d:1.9s" cx="150" cy="284" r="1.5" fill="#ffe1f1"/>
+        </g>
+      </g>
+
+      <g class="breath">
+        <!-- hair back -->
+        <g class="hair-back">
+          <path d="M92 92 Q88 30 150 26 Q212 30 208 92 L214 176 Q206 190 190 182 L184 120 L116 120 L110 182 Q94 190 86 176 Z" fill="url(#LG_hair)"/>
+        </g>
+
+        <!-- torso hoodie -->
+        <path d="M112 168 Q150 156 188 168 Q200 176 198 200 L194 256 Q150 266 106 256 L102 200 Q100 176 112 168 Z" fill="url(#LG_hoodie)"/>
+        <path d="M106 250 Q150 260 194 250 L194 257 Q150 267 106 257 Z" fill="#0e0e12"/>
+        <!-- hood -->
+        <path d="M124 160 Q150 184 176 160 Q170 176 150 180 Q130 176 124 160Z" fill="#232329"/>
+        <path d="M142 176 L140 196" stroke="#d9d9e3" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M158 176 L160 196" stroke="#d9d9e3" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="140" cy="197" r="2" fill="#d9d9e3"/><circle cx="160" cy="197" r="2" fill="#d9d9e3"/>
+        <!-- pocket -->
+        <path d="M126 222 L174 222 L170 244 L130 244 Z" fill="#202027" stroke="#2f2f38" stroke-width="1.5"/>
+
+        <!-- neck -->
+        <rect x="139" y="138" width="22" height="26" rx="8" fill="#efc2a6"/>
+
+        <!-- head -->
+        <g class="head">
+          <ellipse cx="104" cy="104" rx="8" ry="11" fill="#f6cdb2"/>
+          <ellipse cx="196" cy="104" rx="8" ry="11" fill="#f6cdb2"/>
+          <path d="M104 96 Q102 52 150 50 Q198 52 196 96 Q196 136 172 148 Q150 158 128 148 Q104 136 104 96Z" fill="url(#LG_skin)"/>
+
+          <!-- brows -->
+          <g class="brows" stroke="#8a6842" stroke-width="3.2" stroke-linecap="round" fill="none">
+            <path class="brow-l" d="M120 84 Q130 79 140 83" style="transform-box:fill-box;transform-origin:center"/>
+            <path class="brow-r" d="M160 83 Q170 79 180 84" style="transform-box:fill-box;transform-origin:center"/>
+          </g>
+
+          <!-- eyes open -->
+          <g class="eyes-open blink">
+            <g class="pupils">
+              <ellipse cx="130" cy="100" rx="8.5" ry="10" fill="#fff"/>
+              <ellipse cx="170" cy="100" rx="8.5" ry="10" fill="#fff"/>
+              <circle cx="131" cy="101" r="6" fill="#5b3d2a"/>
+              <circle cx="171" cy="101" r="6" fill="#5b3d2a"/>
+              <circle cx="131" cy="101" r="3" fill="#1d130d"/>
+              <circle cx="171" cy="101" r="3" fill="#1d130d"/>
+              <circle cx="133.5" cy="98" r="2.2" fill="#fff"/>
+              <circle cx="173.5" cy="98" r="2.2" fill="#fff"/>
+            </g>
+            <path d="M121 96 Q130 88 139 96" stroke="#2a1c14" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M161 96 Q170 88 179 96" stroke="#2a1c14" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <g class="lashes" fill="#241710">
+              <path d="M122.4 94.2 Q117.6 91.4 112.6 86.2 Q116.4 92.6 120.2 96.4 Z"/>
+              <path d="M 177.6 94.2 Q 182.4 91.4 187.4 86.2 Q 183.6 92.6 179.8 96.4 Z"/>
+              <path d="M121.2 97.0 Q116.0 97.2 110.8 95.6 Q115.6 99.0 120.6 99.0 Z"/>
+              <path d="M 178.8 97 Q 184 97.2 189.2 95.6 Q 184.4 99 179.4 99 Z"/>
+            </g>
+          </g>
+          <!-- sly squint -->
+          <g class="eyes-sly">
+            <path d="M121 101 Q130 93 139 100" stroke="#2a1c14" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            <path d="M161 100 Q170 93 179 101" stroke="#2a1c14" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            <circle cx="133" cy="101" r="3.2" fill="#3b2719"/>
+            <circle cx="173" cy="101" r="3.2" fill="#3b2719"/>
+            <path d="M121 104 L139 103" stroke="#2a1c14" stroke-width="2" stroke-linecap="round"/>
+            <path d="M161 103 L179 104" stroke="#2a1c14" stroke-width="2" stroke-linecap="round"/>
+            <g class="lashes" fill="#241710">
+              <path d="M122.2 99.4 Q117.2 96.8 112.4 92.0 Q116.2 98.0 120.0 101.6 Z"/>
+              <path d="M 177.8 99.4 Q 182.8 96.8 187.6 92 Q 183.8 98 180 101.6 Z"/>
+              <path d="M121.0 102.2 Q115.8 102.6 110.6 101.4 Q115.4 104.4 120.6 104.2 Z"/>
+              <path d="M 179 102.2 Q 184.2 102.6 189.4 101.4 Q 184.6 104.4 179.4 104.2 Z"/>
+            </g>
+          </g>
+          <!-- happy closed -->
+          <g class="eyes-happy">
+            <path d="M121 102 Q130 91 139 102" stroke="#2a1c14" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            <path d="M161 102 Q170 91 179 102" stroke="#2a1c14" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            <g class="lashes" fill="#241710">
+              <path d="M122.2 100.2 Q117.2 97.4 112.4 92.6 Q116.2 98.6 120.0 102.6 Z"/>
+              <path d="M 177.8 100.2 Q 182.8 97.4 187.6 92.6 Q 183.8 98.6 180 102.6 Z"/>
+              <path d="M121.0 103.2 Q115.8 103.6 110.6 102.4 Q115.4 105.4 120.6 105.2 Z"/>
+              <path d="M 179 103.2 Q 184.2 103.6 189.4 102.4 Q 184.6 105.4 179.4 105.2 Z"/>
+            </g>
+          </g>
+
+          <!-- blush -->
+          <ellipse cx="119" cy="116" rx="9" ry="5" fill="#ff9fb5" opacity=".55"/>
+          <ellipse cx="181" cy="116" rx="9" ry="5" fill="#ff9fb5" opacity=".55"/>
+          <!-- nose -->
+          <path d="M148 110 Q150 114 153 111" stroke="#d9a184" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+          <!-- mouths -->
+          <path class="m-smile" d="M138 124 Q150 134 162 124" stroke="#b5505f" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path class="m-smirk" d="M139 127 Q150 129 163 121" stroke="#b5505f" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <g class="m-grin">
+            <path d="M135 122 Q150 142 165 122 Z" fill="#a63f52"/>
+            <path d="M139 123.5 L161 123.5 Q150 128 139 123.5Z" fill="#fff"/>
+            <path d="M144 133 Q150 129 156 133 Q150 138 144 133Z" fill="#f28a9a"/>
+          </g>
+          <g class="m-laugh">
+            <ellipse cx="150" cy="128" rx="11" ry="9" fill="#a63f52"/>
+            <path d="M141 124 L159 124 Q150 128 141 124Z" fill="#fff"/>
+            <ellipse cx="150" cy="133" rx="6" ry="3" fill="#f28a9a"/>
+          </g>
+          <ellipse class="m-o" cx="150" cy="127" rx="5" ry="6" fill="#a63f52"/>
+
+          <!-- hair front -->
+          <path d="M100 100 Q96 46 150 44 Q204 46 200 100 Q196 80 186 72 Q176 92 150 78 Q132 96 116 74 Q106 84 100 100Z" fill="url(#LG_hair)"/>
+          <path d="M112 70 Q130 54 160 56" stroke="#e6c79c" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+          <!-- side strands to shoulders -->
+          <path d="M101 92 Q94 130 100 168 Q104 180 114 176 Q108 140 112 104Z" fill="url(#LG_hair)"/>
+          <path d="M199 92 Q206 130 200 168 Q196 180 186 176 Q192 140 188 104Z" fill="url(#LG_hair)"/>
+          <!-- hair clip -->
+          <g transform="translate(181 70) rotate(20)">
+            <rect x="-9" y="-3.5" width="18" height="7" rx="3.5" fill="#ff8fbf"/>
+            <circle cx="0" cy="0" r="1.8" fill="#fff"/>
+          </g>
+        </g>
+        <!-- left arm (screen left) -->
+        <g class="arm arm-l">
+          <path d="M116 172 Q98 176 94 200 L92 226" stroke="#1b1b21" stroke-width="24" stroke-linecap="round" fill="none"/>
+          <g class="fore-l">
+            <path d="M92 222 L90 262" stroke="#1b1b21" stroke-width="21" stroke-linecap="round"/>
+            <circle cx="90" cy="268" r="11" fill="url(#LG_skin)"/>
+          </g>
+        </g>
+        <!-- right arm -->
+        <g class="arm arm-r">
+          <path d="M184 172 Q202 176 206 200 L208 226" stroke="#1b1b21" stroke-width="24" stroke-linecap="round" fill="none"/>
+          <g class="fore-r">
+            <path d="M208 222 L210 262" stroke="#1b1b21" stroke-width="21" stroke-linecap="round"/>
+            <circle cx="210" cy="268" r="11" fill="url(#LG_skin)"/>
+          </g>
+        </g>
+
+      </g>
+    </g>
+
+    <!-- FX: stars for correct/finale -->
+    <g class="fx stars" fill="#ffd166">
+      <g style="--d:0s"><path d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3Z" transform="translate(62 120)"/></g>
+      <g style="--d:.3s" fill="#ff8fbf"><path d="M0 -9 L2.5 -2.5 L9 0 L2.5 2.5 L0 9 L-2.5 2.5 L-9 0 L-2.5 -2.5Z" transform="translate(238 100)"/></g>
+      <g style="--d:.6s" fill="#9fe3ff"><path d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2Z" transform="translate(52 210)"/></g>
+      <g style="--d:.15s"><path d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2Z" transform="translate(246 200)"/></g>
+      <g style="--d:.45s" fill="#fff"><path d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6Z" transform="translate(222 50)"/></g>
+      <g style="--d:.75s" fill="#bdf5dc"><path d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z" transform="translate(80 52)"/></g>
+    </g>
+    <!-- FX: thinking dots -->
+    <g class="fx think-dots" fill="#fff">
+      <circle cx="214" cy="60" r="4" opacity=".8"/>
+      <circle cx="228" cy="46" r="5.5" opacity=".8"/>
+      <circle cx="246" cy="30" r="7" opacity=".8"/>
+    </g>
+    <!-- FX: laugh marks -->
+    <g class="fx laugh-marks" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round">
+      <path d="M222 92 q8 -4 10 -12"/>
+      <path d="M232 104 q10 -2 14 -10"/>
+      <text x="226" y="70" font-size="20" font-weight="900" fill="#ffd166" stroke="none" font-family="Nunito, sans-serif">ха!</text>
+    </g>
+  </g>
+</svg>
+</template>
+
+<script>
+(function(){
+"use strict";
+
+/* =====================================================================
+   ДАННЫЕ ИГРЫ
+   Чтобы добавить вопрос — просто допиши объект в массив QUESTIONS.
+   answer — правильный вариант (имя друга или текст, если задан customOptions).
+   aboutFriends — про кого вопрос для статистики (массив имён из FRIENDS); если не задан, берётся answer.
+   customOptions — свои варианты ответа: строки или { label, icon }. Категория — ключ из CATEGORIES.
+   Друзья в блоке «Кого ты знаешь лучше всех» подхватываются автоматически.
+   ===================================================================== */
+const FRIENDS = ["Артём Анатольевич", "Вова", "Оля", "Ира", "Полина", "Денис", "Лиза Сергеевна", "Лиза Денисовна"];
+
+const CATEGORIES = {
+  phrase: { label: "Коронная фраза", icon: "💬" },
+  emoji:  { label: "Смайлик-визитка", icon: "✨" },
+  fact:   { label: "Факт из чата", icon: "📌" },
+  streamfact: { label: "Факт со стримов", icon: "🎬" },
+  streams: { label: "Стримы", icon: "📺" }
+};
+
+const QUESTIONS = [
+  {
+    category: "phrase",
+    text: "Кто автор легендарного:",
+    quote: "«за двумя зайцами воробей с яйцами»",
+    answer: "Вова",
+    correct: "Ого, реально знаешь! Вовина мудрость не прошла мимо тебя — зачёт за внимательность 🐰",
+    wrong: "Ахах, мимо! За двумя зайцами погнался — и ни одного не поймал. Это же классика от Вовы 😄"
+  },
+  {
+    category: "phrase",
+    text: "Чья это коронная реакция:",
+    quote: "«ля, окак»",
+    answer: "Оля",
+    correct: "Ля, окак! Прямо в точку. Вижу, ты Олины реакции ловишь на лету 👌",
+    wrong: "Ля… не окак. «Ля, окак» — это фирменное Олино, а ты, похоже, был(а) на беззвучке 🙃"
+  },
+  {
+    category: "phrase",
+    text: "Кто выдал базу:",
+    quote: "«у меня кстати 118 часов в расте»",
+    answer: "Денис",
+    correct: "База засчитана! 118 часов в расте не прошли даром — ты точно знаешь, кто там живёт 🎮",
+    wrong: "Мимо! 118 часов в расте — это не шутки, а ты даже автора не запомнил(а). Денис бы вздохнул 😅"
+  },
+  {
+    category: "phrase",
+    text: "Кто кричит",
+    quote: "«бамбалейло»?",
+    answer: "Оля",
+    correct: "Бамбалейло! Угадал(а)! Оля бы сейчас тоже крикнула от радости 🎉",
+    wrong: "Бамбалейло… но не то. Кричит это Оля, а ты, кажется, кричал(а) наугад 🤭"
+  },
+  {
+    category: "phrase",
+    text: "От кого чаще всего прилетает",
+    quote: "«любимка 🫂»?",
+    answer: "Ира",
+    correct: "Любимка 🫂 засчитана! Ты знаешь, от кого в чате больше всего тепла — от Иры.",
+    wrong: "Эх, не та любимка! Обнимашки «🫂» чаще всего прилетают от Иры, запомни на будущее 💛"
+  },
+  {
+    category: "emoji",
+    text: "Кто чаще всех отправляет этот смайлик:",
+    emoji: "🐝",
+    answer: "Вова",
+    correct: "Ж-ж-ж, в точку! Пчёлку Вовы ты вычислил(а) без промаха 🐝",
+    wrong: "Жу-жу… мимо улья! Эта пчёлка чаще всех прилетает от Вовы 🐝"
+  },
+  {
+    category: "emoji",
+    text: "Чей это любимый смайлик:",
+    emoji: "🖕🏽",
+    answer: "Оля",
+    correct: "Ха, узнал(а) Олин любимый жест! Смело, но засчитано 😂",
+    wrong: "Не-а, этот красноречивый жест обожает Оля. А тебе сейчас, видимо, тоже хочется его показать 🤭"
+  },
+  {
+    category: "fact",
+    text: "Кто манифестирует на большие подарки в минус?",
+    answer: "Ира",
+    correct: "Манифест раскрыт! Большие подарки в минус — это точно про Иру, и ты это знаешь 🎁",
+    wrong: "Манифестация не сработала — мимо! На большие подарки в минус загадывает Ира 🎁"
+  },
+  {
+    category: "streamfact",
+    text: "У кого было первое место в игровом рейтинге?",
+    answer: "Полина",
+    aboutFriends: ["Полина"],
+    correct: "Первое место — и ты тоже на первом! Это Полина, чемпионка игрового рейтинга 🏆",
+    wrong: "Мимо пьедестала! Первое место в игровом рейтинге держала Полина, а ты пока на скамейке запасных 😄"
+  },
+  {
+    category: "fact",
+    text: "Кто холодного копчения?",
+    answer: "Денис",
+    aboutFriends: ["Денис"],
+    correct: "В точку, с дымком! Холодного копчения у нас Денис — ты явно разбираешься в деликатесах чата 🐟",
+    wrong: "Не тот копчёный! Холодного копчения — это Денис, а твой ответ, похоже, просто сыроват 😅"
+  },
+  {
+    category: "streams",
+    text: "Какую первую игру стримил Вова?",
+    answer: "Как достать соседа",
+    aboutFriends: ["Вова"],
+    customOptions: [
+      { label: "Как достать соседа", icon: "🏠" },
+      { label: "Rust", icon: "🛢️" },
+      { label: "Minecraft", icon: "⛏️" },
+      { label: "The Sims 4", icon: "💎" }
+    ],
+    correct: "Да! Первым Вова стримил «Как достать соседа» — и ты достал(а) правильный ответ с первой попытки 🏠",
+    wrong: "Соседа достать не вышло! Первая игра на стримах Вовы — «Как достать соседа», загляни к нему на стрим ещё разок 🙃"
+  },
+  {
+    category: "phrase",
+    text: "Кто выдал фразу:",
+    quote: "«инвестировала в говно»?",
+    answer: "Лиза Денисовна",
+    aboutFriends: ["Лиза Денисовна"],
+    correct: "Вот это инвестиция — в правильный ответ! Фразу «инвестировала в говно» выдала Лиза Денисовна 💸",
+    wrong: "Твоя ставка не сыграла 📉 Так смело про инвестиции говорила Лиза Денисовна."
+  },
+  {
+    category: "fact",
+    text: "Кто вяжет из пряжи?",
+    answer: "Ира",
+    aboutFriends: ["Ира"],
+    correct: "Петелька к петельке — и ответ верный! Вяжет из пряжи Ира 🧶",
+    wrong: "Клубок запутался! Из пряжи вяжет Ира, а ты, кажется, связал(а) не того 🧶"
+  },
+  {
+    category: "streamfact",
+    text: "Кто всегда флиртует с Вовой на стримах?",
+    answer: "Артём Анатольевич",
+    aboutFriends: ["Артём Анатольевич"],
+    correct: "Ой, всё, раскрыто! С Вовой на стримах всегда флиртует Артём Анатольевич 😏",
+    wrong: "Не тот поклонник! Флирт с Вовой на стримах — фирменная фишка Артёма Анатольевича 💘"
+  },
+  {
+    category: "streamfact",
+    text: "Кому понравилась новая игра про Винкс?",
+    answer: "Лиза Денисовна",
+    aboutFriends: ["Лиза Денисовна"],
+    correct: "Магия Винкс сработала! Новая игра про Винкс понравилась Лизе Денисовне 🧚‍♀️",
+    wrong: "Заклинание мимо! Игра про Винкс покорила Лизу Денисовну, а тебя пока не покорила память 🧚"
+  },
+  {
+    category: "streams",
+    text: "Кто ведёт стримы в ТикТоке?",
+    answer: "Вова, Полина и Лиза Сергеевна",
+    aboutFriends: ["Вова", "Полина", "Лиза Сергеевна"],
+    customOptions: [
+      { label: "Вова, Полина и Лиза Сергеевна", icon: "🎥" },
+      { label: "Вова, Оля и Денис", icon: "📹" },
+      { label: "Полина, Ира и Лиза Денисовна", icon: "📱" },
+      { label: "Артём Анатольевич, Вова и Лиза Сергеевна", icon: "🕹️" }
+    ],
+    correct: "Вся команда в сборе! Стримы в ТикТоке ведут Вова, Полина и Лиза Сергеевна — ты знаешь состав наизусть 🎬",
+    wrong: "Состав не тот! В ТикТоке стримят Вова, Полина и Лиза Сергеевна — подпишись, чтобы не путаться 📲"
+  },
+  {
+    category: "fact",
+    text: "Кто говорит «нет денег на монетки», а потом кидает подарок?",
+    answer: "Лиза Денисовна",
+    correct: "В точку! Денег на монетки у Лизы Денисовны нет ровно до момента, пока не полетит подарок 💸",
+    wrong: "Мимо! Это же классика Лизы Денисовны — «денег нет», а через минуту летит подарок 😂"
+  }
+  /* ↓ Новые вопросы добавляй сюда, например:
+  ,{
+    category: "fact",
+    text: "Текст вопроса",
+    quote: "«фраза»",      // необязательно
+    emoji: "🐱",          // необязательно
+    answer: "Полина",
+    correct: "Реплика Лизы на верный ответ",
+    wrong: "Реплика Лизы на промах"
+  }
+  */
+];
+
+const THINK_LINES = [
+  "Ну-ну, посмотрим…",
+  "Только честно, без подсказок из чата 👀",
+  "Не спеши, тут легко попасться",
+  "Хм, а вот тут интересно…",
+  "Давай, удиви меня",
+  "Я слежу за тобой 😏",
+  "Интуиция или память?",
+  "Последний — не расслабляйся!"
+];
+
+const TITLES = [
+  { min: 100, title: "Главный архивариус чата 🏆", line: "Сто процентов! Ты знаешь нас лучше, чем мы сами. Официально назначаю тебя хранителем чата 👑" },
+  { min: 75,  title: "Свой в доску 💬", line: "Очень достойно! Видно, что ты читаешь чат не по диагонали. Ещё чуть-чуть — и архивариус 😉" },
+  { min: 50,  title: "Читаешь через сообщение 📖", line: "Половина есть! Похоже, часть сообщений ты листаешь, пока чайник закипает. Но потенциал чувствуется 😄" },
+  { min: 25,  title: "Заходишь поугарать 🙃", line: "Ну, хоть что-то запомнилось! Кажется, ты у нас больше по мемам, чем по деталям. Ничего, наверстаем 💛" },
+  { min: 0,   title: "Срочно на пересдачу 📝", line: "Ой-ой… Кажется, чат у тебя на беззвучке уже давно. Ничего, пересдача бесплатная — жми «Пройти ещё раз» 😘" }
+];
+
+/* ===================================================================== */
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const FRIEND_COLORS = ["#ffd166","#9fe3ff","#ffb3d6","#bdf5dc","#d6c4ff","#ffc7a3","#f7f0a8","#a8e6ff"];
+
+const state = { idx: 0, score: 0, answers: [], name: "", locked: false, order: [] };
+
+/* ---------- sound ---------- */
+let soundOn = true;
+let actx = null;
+function audio(){
+  if(!actx){ try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ actx = null; } }
+  if(actx && actx.state === "suspended"){ actx.resume().catch(()=>{}); }
+  return actx;
+}
+function tone(freq, start, dur, type="sine", gain=0.08){
+  const ctx = audio(); if(!ctx || !soundOn) return;
+  const t0 = ctx.currentTime + start;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain, t0 + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+const sfx = {
+  click(){ tone(520, 0, .08, "triangle", .05); },
+  correct(){ tone(660, 0, .12, "sine", .08); tone(880, .1, .12, "sine", .08); tone(1175, .2, .22, "sine", .08); },
+  wrong(){ tone(330, 0, .16, "sawtooth", .04); tone(247, .14, .26, "sawtooth", .04); },
+  finale(){ [523,659,784,1047].forEach((f,i)=>tone(f, i*.12, .3, "triangle", .07)); }
+};
+$("#soundBtn").addEventListener("click", () => {
+  soundOn = !soundOn;
+  $("#soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  $("#soundBtn").setAttribute("aria-pressed", String(!soundOn));
+  if(soundOn) sfx.click();
+});
+
+/* ---------- Liza ---------- */
+const tpl = $("#lizaTpl");
+function mountLiza(container, mood, enter){
+  container.innerHTML = "";
+  const node = tpl.content.firstElementChild.cloneNode(true);
+  // unique gradient ids per instance (avoid collisions)
+  const uid = "i" + Math.random().toString(36).slice(2, 8);
+  node.querySelectorAll("[id^='LG_']").forEach(el => {
+    const old = el.id; el.id = old + uid;
+    node.querySelectorAll("[fill='url(#" + old + ")']").forEach(p => p.setAttribute("fill", "url(#" + el.id + ")"));
+  });
+  node.setAttribute("data-mood", mood);
+  if(enter) node.classList.add(enter);
+  container.appendChild(node);
+  return node;
+}
+
+/* ---------- background bubbles ---------- */
+(function bg(){
+  const box = $("#bgBubbles");
+  for(let i=0;i<9;i++){
+    const s = document.createElement("span");
+    const w = 50 + Math.random()*70;
+    s.style.width = w + "px"; s.style.height = (26 + Math.random()*14) + "px";
+    s.style.left = (Math.random()*95) + "%";
+    s.style.animationDuration = (16 + Math.random()*18) + "s";
+    s.style.animationDelay = (-Math.random()*30) + "s";
+    box.appendChild(s);
+  }
+})();
+
+/* ---------- helpers ---------- */
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function initials(name){ const p = name.trim().split(/\s+/); return (p[0][0] + (p[1] ? p[1][0] : "")).toUpperCase(); }
+function colorOf(name){ const i = FRIENDS.indexOf(name); return FRIEND_COLORS[(i < 0 ? 0 : i) % FRIEND_COLORS.length]; }
+function showScreen(id){
+  $$(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+}
+let toastTimer;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ---------- intro ---------- */
+$("#qTotalChip").textContent = QUESTIONS.length;
+mountLiza($("#lizaIntro"), "intro", "enter");
+
+function startGame(){
+  audio(); sfx.click();
+  state.name = $("#nameInput").value.trim();
+  state.idx = 0; state.score = 0; state.answers = []; state.locked = false;
+  state.order = QUESTIONS.map((_, i) => i);
+  showScreen("#screenQuiz");
+  renderQuestion();
+}
+$("#startBtn").addEventListener("click", startGame);
+$("#nameInput").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); startGame(); } });
+
+/* ---------- question ---------- */
+function renderQuestion(){
+  const qi = state.order[state.idx];
+  const q = QUESTIONS[qi];
+  state.locked = false;
+  const total = QUESTIONS.length;
+  $("#qCount").textContent = (state.idx + 1) + " / " + total;
+  $("#progressBar").style.width = (state.idx / total * 100) + "%";
+  $("#scorePill").textContent = "✓ " + state.score;
+
+  const cat = CATEGORIES[q.category] || { label: q.category, icon: "❔" };
+  const catKeys = Object.keys(CATEGORIES);
+  const catEl = $("#qCat");
+  catEl.textContent = cat.icon + " " + cat.label;
+  catEl.className = "cat c" + Math.max(0, catKeys.indexOf(q.category)) % 4;
+
+  $("#qText").textContent = q.text;
+  const h = $("#qHighlight");
+  h.innerHTML = "";
+  if(q.quote){ const s = document.createElement("div"); s.className = "q-quote"; s.textContent = q.quote; h.appendChild(s); }
+  if(q.emoji){ const s = document.createElement("div"); s.className = "q-emoji"; s.textContent = q.emoji; s.setAttribute("role","img"); h.appendChild(s); }
+  // restart card animation
+  const card = $("#qCard"); card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+
+  // options: customOptions (игры / комбинации друзей) или правильный друг + 3 случайных других
+  let opts;
+  if(Array.isArray(q.customOptions) && q.customOptions.length){
+    opts = shuffle(q.customOptions.map(o => typeof o === "string" ? { label: o } : o));
+    if(!opts.some(o => o.label === q.answer)) opts[0] = { label: q.answer };
+  } else {
+    const others = shuffle(FRIENDS.filter(f => f !== q.answer)).slice(0, 3);
+    opts = shuffle([q.answer, ...others]).map(n => ({ label: n }));
+  }
+  const box = $("#options");
+  box.innerHTML = "";
+  box.style.display = "";
+  const isCombo = opts.some(o => o.label.length > 22);
+  box.classList.toggle("combo", isCombo);
+  const GAME_COLORS = ["#ffd166", "#9fe3ff", "#bdf5dc", "#ffb3d6"];
+  opts.forEach((o, i) => {
+    const name = o.label;
+    const b = document.createElement("button");
+    b.className = "opt"; b.style.setProperty("--i", i); b.dataset.name = name;
+    let ava;
+    if(FRIENDS.includes(name)){
+      ava = '<span class="ava" style="--c:' + colorOf(name) + '">' + esc(initials(name)) + '</span>';
+    } else if(o.icon){
+      ava = '<span class="ava ico" style="--c:' + GAME_COLORS[i % GAME_COLORS.length] + '">' + o.icon + '</span>';
+    } else {
+      ava = '<span class="ava" style="--c:' + GAME_COLORS[i % GAME_COLORS.length] + '">' + esc(name[0].toUpperCase()) + '</span>';
+    }
+    b.innerHTML = ava + '<span class="lbl">' + esc(name).replace(/Лиза ([12])/g, 'Лиза&nbsp;$1') + '</span>';
+    b.addEventListener("click", () => answer(name, b));
+    box.appendChild(b);
+  });
+
+  $("#reaction").classList.remove("show");
+  $("#qLayout").classList.remove("answered");
+  $("#thinkText").textContent = THINK_LINES[state.idx % THINK_LINES.length];
+  mountLiza($("#lizaThink"), "thinking", "enter");
+}
+
+function answer(name, btn){
+  if(state.locked) return;
+  state.locked = true;
+  const q = QUESTIONS[state.order[state.idx]];
+  const ok = name === q.answer;
+  if(ok) state.score++;
+  state.answers.push({ q: state.order[state.idx], chosen: name, ok });
+
+  $$(".opt").forEach(b => {
+    b.disabled = true;
+    if(b.dataset.name === q.answer){ b.classList.add("correct"); b.insertAdjacentHTML("beforeend", '<span class="mark">✓</span>'); }
+    else if(b === btn){ b.classList.add("wrong"); b.insertAdjacentHTML("beforeend", '<span class="mark">✕</span>'); }
+    else b.classList.add("dim");
+  });
+  $("#scorePill").textContent = "✓ " + state.score;
+  ok ? sfx.correct() : sfx.wrong();
+
+  // Liza reacts
+  setTimeout(() => {
+    $("#qLayout").classList.add("answered");
+    const r = $("#reaction");
+    r.classList.add("show");
+    mountLiza($("#lizaReact"), ok ? "correct" : "wrong", "enter-side");
+    $("#reactText").textContent = ok ? q.correct : q.wrong;
+    const rb = $("#reactBubble"); rb.style.animation = "none"; void rb.offsetWidth; rb.style.animation = "";
+    const line = $("#answerLine");
+    line.className = "answer-line " + (ok ? "ok" : "bad");
+    line.innerHTML = ok
+      ? "✅ Верно! Это <b>" + esc(q.answer) + "</b>"
+      : "❌ Ты выбрал(а): <b>" + esc(name) + "</b>. Правильный ответ: <b>" + esc(q.answer) + "</b>";
+    const last = state.idx === QUESTIONS.length - 1;
+    $("#nextBtn").textContent = last ? "К результатам 🎉" : "Дальше →";
+    r.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, 650);
+}
+
+$("#nextBtn").addEventListener("click", () => {
+  sfx.click();
+  if(state.idx < QUESTIONS.length - 1){
+    state.idx++;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    $("#progressBar").style.width = "100%";
+    showFinale();
+  }
+});
+
+/* ---------- finale ---------- */
+function friendStats(){
+  const map = new Map();
+  state.answers.forEach(a => {
+    const qq = QUESTIONS[a.q];
+    const about = (Array.isArray(qq.aboutFriends) && qq.aboutFriends.length) ? qq.aboutFriends : [qq.answer];
+    about.forEach(f => {
+      if(!FRIENDS.includes(f)) return;
+      if(!map.has(f)) map.set(f, { name: f, total: 0, ok: 0 });
+      const s = map.get(f); s.total++; if(a.ok) s.ok++;
+    });
+  });
+  const arr = Array.from(map.values()).map(s => ({ ...s, pct: Math.round(s.ok / s.total * 100) }));
+  arr.sort((a, b) => b.pct - a.pct || b.total - a.total || FRIENDS.indexOf(a.name) - FRIENDS.indexOf(b.name));
+  return arr;
+}
+
+let lastResultText = "";
+function showFinale(){
+  showScreen("#screenFinale");
+  const total = QUESTIONS.length;
+  const pct = Math.round(state.score / total * 100);
+  const t = TITLES.find(x => pct >= x.min) || TITLES[TITLES.length - 1];
+
+  mountLiza($("#lizaFinale"), "finale", null);
+  const who = state.name ? state.name + ", " : "";
+  $("#finText").textContent = who + t.line;
+  $("#playerLine").textContent = state.name ? "Игрок: " + state.name : "Результат проверки";
+  $("#resScore").textContent = pct + "% · " + state.score + " из " + total;
+  $("#resTitle").textContent = t.title;
+
+  // ring animation
+  const C = 2 * Math.PI * 50;
+  const ring = $("#ringVal");
+  ring.style.strokeDashoffset = C;
+  requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.strokeDashoffset = C * (1 - pct / 100); }));
+  animateNumber($("#ringText"), pct, "%");
+
+  const stats = friendStats();
+  const best = stats.length ? stats[0].pct : 0;
+  const leaders = stats.filter(s => s.pct === best);
+  const tc = $("#topConnect");
+  if(best === 0){
+    tc.innerHTML = '<div class="crown">🫶</div><div><div class="tc-name">Пока без лидера</div><div class="tc-sub">Ни один друг не раскрыт — самое время пройти ещё раз!</div></div>';
+  } else {
+    const names = leaders.map(s => s.name).join(", ");
+    tc.innerHTML = '<div class="crown">👑</div><div><div class="tc-sub">Топ-коннект</div><div class="tc-name">' + esc(names) + '</div><div class="tc-sub">' + best + '% правильных ответов' + (leaders.length > 1 ? ' — ничья!' : '') + '</div></div>';
+  }
+
+  const list = $("#friendsList");
+  list.innerHTML = "";
+  stats.forEach((s, i) => {
+    const leader = best > 0 && s.pct === best;
+    const d = document.createElement("div");
+    d.className = "fr" + (leader ? " leader" : "");
+    d.style.setProperty("--i", i);
+    d.dataset.friend = s.name;
+    d.innerHTML = '<div class="ava" style="--c:' + colorOf(s.name) + '">' + esc(initials(s.name)) + '</div>' +
+      '<div><div class="nm">' + esc(s.name) + (leader ? ' <span>👑</span>' : '') + '</div>' +
+      '<div class="sub">' + s.ok + ' из ' + s.total + ' ' + plural(s.total, "вопроса", "вопросов", "вопросов") + '</div>' +
+      '<div class="bar"><i data-w="' + s.pct + '"></i></div></div>' +
+      '<div class="pct">' + s.pct + '%</div>';
+    list.appendChild(d);
+  });
+  setTimeout(() => $$(".bar i", list).forEach(b => { b.style.width = b.dataset.w + "%"; }), 250);
+
+  const missing = FRIENDS.filter(f => !stats.some(s => s.name === f));
+  $("#soonNote").textContent = missing.length ? "Скоро в игре появятся вопросы и про: " + missing.join(", ") + " 😉" : "";
+
+  // share text
+  const lines = [];
+  lines.push("🕵️‍♀️ Проверка дружбы" + (state.name ? " — " + state.name : ""));
+  lines.push("Результат: " + pct + "% · " + state.score + " из " + total);
+  lines.push("Титул: " + t.title);
+  lines.push("");
+  lines.push("Кого я знаю лучше всех:");
+  stats.forEach(s => lines.push((best > 0 && s.pct === best ? "👑 " : "• ") + s.name + " — " + s.pct + "%"));
+  lastResultText = lines.join("\n");
+  $("#copyNote").textContent = "";
+
+  sfx.finale();
+  if(pct >= 50) confettiBurst(pct === 100 ? 220 : 140); else confettiBurst(50);
+}
+
+function plural(n, one, few, many){ return n === 1 ? one : many; }
+function animateNumber(el, target, suffix){
+  const start = performance.now(), dur = 1200;
+  function step(now){
+    const p = Math.min(1, (now - start) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(target * e) + suffix;
+    if(p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+async function copyText(text){
+  try{
+    if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; }
+  }catch(e){}
+  try{
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0"; ta.style.top = "0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+$("#copyBtn").addEventListener("click", async () => {
+  sfx.click();
+  const ok = await copyText(lastResultText);
+  $("#copyNote").textContent = ok ? "Скопировано! Вставляй в чат 💌" : "Не получилось скопировать автоматически — вот текст ниже";
+  if(!ok){
+    const pre = document.createElement("pre");
+    pre.textContent = lastResultText; pre.style.whiteSpace = "pre-wrap"; pre.style.textAlign = "left";
+    $("#copyNote").appendChild(pre);
+  }
+  toast(ok ? "Результат скопирован 📋" : "Скопируй текст вручную");
+});
+$("#againBtn").addEventListener("click", () => {
+  sfx.click();
+  stopConfetti();
+  state.idx = 0; state.score = 0; state.answers = []; state.locked = false;
+  showScreen("#screenIntro");
+  mountLiza($("#lizaIntro"), "intro", "enter");
+});
+
+/* ---------- confetti ---------- */
+const cv = $("#confetti"), cx = cv.getContext("2d");
+let parts = [], confettiRAF = null;
+function sizeCanvas(){ cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+addEventListener("resize", sizeCanvas); sizeCanvas();
+function confettiBurst(n){
+  const colors = ["#ffd166","#ff6fae","#5ee0b5","#7cc4ff","#a78bfa","#ffffff"];
+  for(let i=0;i<n;i++){
+    parts.push({
+      x: Math.random()*innerWidth, y: -20 - Math.random()*innerHeight*.5,
+      w: 6 + Math.random()*6, h: 8 + Math.random()*8,
+      vx: (Math.random()-.5)*2.2, vy: 2 + Math.random()*3,
+      r: Math.random()*Math.PI, vr: (Math.random()-.5)*.2,
+      c: colors[i % colors.length], life: 0
+    });
+  }
+  if(!confettiRAF) confettiRAF = requestAnimationFrame(tickConfetti);
+}
+function tickConfetti(){
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts.forEach(p => {
+    p.x += p.vx + Math.sin(p.life/12); p.y += p.vy; p.r += p.vr; p.life++;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c;
+    cx.fillRect(-p.w/2, -p.h/2, p.w, p.h); cx.restore();
+  });
+  parts = parts.filter(p => p.y < innerHeight + 30);
+  if(parts.length){ confettiRAF = requestAnimationFrame(tickConfetti); }
+  else { confettiRAF = null; cx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+function stopConfetti(){ parts = []; if(confettiRAF){ cancelAnimationFrame(confettiRAF); confettiRAF = null; } cx.clearRect(0,0,innerWidth,innerHeight); }
+
+// debug/test hook
+window.__quiz = { QUESTIONS, FRIENDS, state, friendStats, getResultText: () => lastResultText };
+})();
+</script>
+</body>
+</html>
